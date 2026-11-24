@@ -111,11 +111,9 @@ class CalculateRatings
                     $level_id = $review->level_id;
                     $levels[] = $level_id;
 
-                    array_map(function ($column) use (&$counts, &$level_id) {
+                    // If we haven't seen this level yet
+                    array_map(function ($column) use (&$totals, &$counts, &$level_id) {
                         if (!array_key_exists($level_id, $counts[$column])) $counts[$column][$level_id] = 0;
-                    }, $columns);
-
-                    array_map(function ($column) use (&$totals, &$level_id) {
                         if (!array_key_exists($level_id, $totals[$column])) $totals[$column][$level_id] = 0;
                     }, $columns);
 
@@ -130,13 +128,15 @@ class CalculateRatings
                     // Review's weight trumps all weights
                     $weight = $review->weight ?? $weight;
 
-                    // Tally up weighted scores
-                    array_map(function ($column) use (&$counts, &$level_id, &$weight) {
-                        $counts[$column][$level_id] += $weight;
-                    }, $columns);
 
-                    array_map(function ($column) use (&$totals, &$level_id, &$review, &$weight) {
-                        $totals[$column][$level_id] += $review['rating_' . $column] * $weight;
+
+                    // Tally up weighted scores
+                    array_map(function ($column) use (&$totals, &$counts, &$level_id, &$review, &$weight) {
+                        // Don't accumulate if rating was null
+                        if ($review['rating_' . $column] !== null) {
+                            $counts[$column][$level_id] += $weight;
+                            $totals[$column][$level_id] += $review['rating_' . $column] * $weight;
+                        }
                     }, $columns);
                 }
             });
