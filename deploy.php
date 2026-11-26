@@ -11,21 +11,13 @@ set('ssh_multiplexing', true);
 
 set('rsync_src', fn () => __DIR__);
 
-host('production')
+host(getenv('CI_ENVIRONMENT'))
     ->setHostname(getenv('CI_SSH_HOST'))
-    ->setRemoteUser('deployer')
+    ->setRemoteUser(getenv('CI_SSH_USER'))
     ->setPort(getenv('CI_SSH_PORT'))
-    ->setDeployPath('/var/www/hype')
-    ->set('branch', 'main')
-    ->setLabels(['environment' => 'production']);
-
-host('staging')
-    ->setHostname(getenv('CI_SSH_HOST'))
-    ->setRemoteUser('deployer')
-    ->setPort(getenv('CI_SSH_PORT'))
-    ->setDeployPath('/var/www/hype-staging')
-    ->set('branch', 'develop')
-    ->setLabels(['environment' => 'staging']);
+    ->setDeployPath(getenv('CI_DEPLOY_PATH'))
+    ->set('branch', getenv('CI_GIT_BRANCH'))
+    ->setLabels(['environment' => getenv('CI_ENVIRONMENT')]);
 
 add('rsync', [
     'exclude' => [
