@@ -11,13 +11,12 @@ set('ssh_multiplexing', true);
 
 set('rsync_src', fn () => __DIR__);
 
-host(getenv('CI_ENVIRONMENT'))
+host('server')
     ->setHostname(getenv('CI_SSH_HOST'))
     ->setRemoteUser(getenv('CI_SSH_USER'))
     ->setPort(getenv('CI_SSH_PORT'))
     ->setDeployPath(getenv('CI_DEPLOY_PATH'))
-    ->set('branch', getenv('CI_GIT_BRANCH'))
-    ->setLabels(['environment' => getenv('CI_ENVIRONMENT')]);
+    ->set('branch', getenv('CI_GIT_BRANCH'));
 
 add('rsync', [
     'exclude' => [

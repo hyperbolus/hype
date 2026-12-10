@@ -109,6 +109,6 @@ jobs:
         with:
           private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
-          dep: 'deploy'
+          dep: 'deploy server'
           verbosity: '-vvv'
 
