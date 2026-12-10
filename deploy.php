@@ -82,8 +82,7 @@ task('cron', function () {
     add('crontab:jobs', [
         '* * * * * cd {{deploy_path}} && {{bin/php}} artisan schedule:run >> /dev/null 2>&1',
     ]);
-    set('crontab:identifier', 'hype-'.get('labels')['environment']);
+    set('crontab:identifier', 'hype-'.getenv('CI_ENVIRONMENT'));
 });
 
 after('cron', 'crontab:sync');
-
