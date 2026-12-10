@@ -104,11 +104,14 @@ jobs:
         env:
           DOT_ENV: ${{ secrets.DOT_ENV }}
           CI_PROJECT_NAME: ${{ secrets.CI_PROJECT_NAME }}
+          CI_DEPLOY_PATH: ${{ secrets.CI_DEPLOY_PATH }}
+          CI_ENVIRONMENT: ${{ secrets.CI_ENVIRONMENT }}
+          CI_GIT_BRANCH: ${{ secrets.CI_GIT_BRANCH }}
           CI_SSH_HOST: ${{ secrets.CI_SSH_HOST }}
           CI_SSH_PORT: ${{ secrets.CI_SSH_PORT }}
+          CI_SSH_USER: ${{ secrets.CI_SSH_USER }}
         with:
           private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
           dep: 'deploy server'
           verbosity: '-vvv'
-
