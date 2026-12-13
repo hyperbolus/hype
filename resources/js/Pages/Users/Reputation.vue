@@ -75,7 +75,7 @@ onBeforeMount(() => {
                     <div class="y w-full">
                         <div class="x space-x-2 justify-between">
                             <div class="x items-center space-x-1 grow text-sm">
-                                <span>Given to:</span>
+                                <span v-if="rep.recipient">Given to:</span>
                                 <Username :user="rep.sender ?? rep.recipient"/>
                                 <span v-if="(rep.sender ?? rep.recipient).banned_at !== null" class="text-ui-600">(banned)</span>
                             </div>
