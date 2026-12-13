@@ -46,7 +46,9 @@ class LevelTagController extends Controller
                 ->withCount('reviews')
                 ->paginate(10),
             'tag' => $tag,
-        ])->meta($tag->name, 'View levels tagged as ' . $tag->name);
+        ])->meta($tag->name, 'View levels tagged as ' . $tag->name)->breadcrumbs([
+            crumb('Tags', route('tags.index')),
+        ]);
     }
 
     public function edit(Tag $levelTag)
@@ -54,9 +56,10 @@ class LevelTagController extends Controller
         //
     }
 
-    public function update(Request $request, Tag $levelTag)
+    public function update(Request $request, Tag $tag)
     {
-        //
+        $tag->deprecated_at = $request->boolean('deprecate') ? now() : null;
+        $tag->save();
     }
 
     public function destroy(Tag $levelTag)

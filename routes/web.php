@@ -215,6 +215,7 @@ Route::post('/level/{level:id}/tags', [LevelTagVoteController::class, 'store'])-
 Route::get('/tags', [LevelTagController::class, 'index'])->name('tags.index');
 Route::post('/tags/create', [LevelTagController::class, 'store'])->name('tags.store')->middleware(['auth', 'verified', 'role:admin']);
 Route::get('/tag/{tag}', [LevelTagController::class, 'show'])->name('tags.show');
+Route::patch('/tag/{tag}', [LevelTagController::class, 'update'])->name('tags.update')->middleware(['auth', 'verified', 'role:admin']);
 
 Route::get('/playlists', [PlaylistController::class, 'index'])->name('playlists.index');
 Route::get('/playlists/create', [PlaylistController::class, 'create'])->name('playlists.create')->middleware(['auth', 'verified']);
