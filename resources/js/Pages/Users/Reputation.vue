@@ -15,7 +15,8 @@ import Icon from "../../Components/Icon.vue";
 const props = defineProps({
     profile: Object,
     reps: Object,
-    rep: Object
+    rep: Object,
+    filter: String,
 })
 
 const form = useForm({
@@ -41,21 +42,14 @@ const hidden = ref([]);
 
 onBeforeMount(() => {
     for (let i = 0; i < props.reps.data.length; i++) {
-        hidden.value.push(props.reps.data[i].sender.banned_at !== null)
+        hidden.value.push((props.reps.data[i].sender ?? props.reps.data[i].recipient).banned_at !== null)
     }
 })
 </script>
 <template>
-    <app-layout title="Reputation Log">
-        <template #breadcrumbs>
-            <Link :href="route('users.show', profile.id)">{{ profile.name }}'s Profile</Link>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
-                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
-            </svg>
-            <span>Reputation Log</span>
-        </template>
+    <app-layout>
         <div class="flex flex-col space-y-2 md:w-3/4">
-            <h2 class="font-bold text-2xl">{{ profile.name }}'s Reputation</h2>
+            <h2 class="font-bold text-2xl">{{ profile.name }}'s {{ filter === 'given' ? 'Given' : 'Received'}} Reputation</h2>
             <div class="x items-center justify-between pane rounded relative">
                 <div class="z-10 x space-x-4">
                     <Avatar width="size-12" :user="profile"/>
@@ -64,13 +58,14 @@ onBeforeMount(() => {
                         <UserTitle class="[text-shadow:black_0_1px_3px]" :user="profile"/>
                     </div>
                 </div>
-                <div class="z-10 rounded bg-ui-800 px-3 py-1" :class="{'!bg-green-600': profile.reputation > 0, '!bg-red-600': profile.reputation < 0, 'text-white': profile.reputation !== 0}">{{ profile.reputation }}</div>
+                <div v-if="filter !== 'given'" class="z-10 rounded bg-ui-800 px-3 py-1" :class="{'!bg-green-600': profile.reputation > 0, '!bg-red-600': profile.reputation < 0, 'text-white': profile.reputation !== 0}">{{ profile.reputation }}</div>
                 <div class="absolute inset-0 bg-cover bg-bottom opacity-25" :style="`background-image:url(${profile.banner_url});`"></div>
             </div>
+            <Link :href="filter === 'given' ? `${route('reputation.show', profile.id)}` : `${route('reputation.show', profile.id)}?filter=given`" class="px-2 py-1 rounded-lg bg-blue-500 text-white font-bold text-center">Show {{ filter !== 'given' ? 'Given' : 'Received'}} Reputation</Link>
             <Pagination :list="reps"/>
             <div v-if="reps.data.length > 0" class="pane !px-0 !py-0 divide-y divide-ui-700">
                 <div v-for="(rep, i) in reps.data" class="x items-center py-4 px-4 relative">
-                    <div v-if="hidden[i]" class="x space-x-4 items-center justify-center absolute inset-0 z-10 bg-ui-1000/75 backdrop-blur-sm px-2 py-1 text-sm text-center">
+                    <div v-if="hidden[i]" class="x space-x-4 items-center justify-center absolute inset-0 bg-ui-1000/75 backdrop-blur-sm z-30 px-2 py-1 text-sm text-center">
                         <p>This score is from a banned user and does not affect reputation.</p>
                         <button @click="hidden[i] = false" class="px-2 py-1 rounded bg-ui-800">Show</button>
                     </div>
@@ -79,9 +74,10 @@ onBeforeMount(() => {
                     </div>
                     <div class="y w-full">
                         <div class="x space-x-2 justify-between">
-                            <div class="x items-center space-x-1 grow">
-                                <Username class="text-xs" :user="rep.sender"/>
-                                <span v-if="rep.sender.banned_at !== null" class="text-sm text-ui-600">(banned)</span>
+                            <div class="x items-center space-x-1 grow text-sm">
+                                <span>Given to:</span>
+                                <Username :user="rep.sender ?? rep.recipient"/>
+                                <span v-if="(rep.sender ?? rep.recipient).banned_at !== null" class="text-ui-600">(banned)</span>
                             </div>
                             <span class="text-sm text-ui-600">{{ useTimeAgo(rep.created_at) }}</span>
                             <button v-if="isAdmin()" @click="deleteReputation(rep.id)" class="bg-ui-800 rounded p-1.5 text-red-500 hover:text-white hover:bg-red-500">

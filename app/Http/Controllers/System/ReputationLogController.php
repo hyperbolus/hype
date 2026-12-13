@@ -5,34 +5,48 @@ namespace App\Http\Controllers\System;
 use App\Http\Controllers\Controller;
 use App\Models\System\ReputationLog;
 use App\Models\System\User;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class ReputationLogController extends Controller
 {
-    public function index(Request $request, User $user): Response
+    public function index(Request $request, User $user): Responsable
     {
         $rep = null;
 
         if (auth()->check()) {
+            // Your sent rep
             $rep = ReputationLog::query()
                 ->where('sender_id', $request->user()->id)
                 ->where('recipient_id', $user->id)
                 ->first();
         }
 
-        return Inertia::render('Users/Reputation', [
-            'profile' => $user,
-            'reps' => ReputationLog::query()
+        $reps = null;
+
+        if ($request->string('filter') == 'given') {
+            $reps =ReputationLog::query()
+                ->latest()
+                ->where('sender_id', $user->id)
+                ->with('recipient')
+                ->paginate(25)
+                ->appends('filter', 'given');
+        } else {
+            $reps =ReputationLog::query()
                 ->latest()
                 ->where('recipient_id', $user->id)
                 ->with('sender')
-                ->paginate(25),
+                ->paginate(25);
+        }
+
+        return page('Users/Reputation', [
+            'profile' => $user,
+            'reps' => $reps,
             'rep' => $rep,
-        ]);
+            'filter' => $request->string('filter'),
+        ])->meta($user->name . '\'s Reputation Log', 'View the reputation this user has received and given');
     }
 
     public function store(Request $request, User $user): RedirectResponse
@@ -56,7 +70,6 @@ class ReputationLogController extends Controller
 
         $old = $user->reputation;
         $user->recalculateReputation();
-
 
         if ($old > -10 && $user->reputation < -10) {
             Http::post(config('hyperbolus.staff_webhook_url'), [
