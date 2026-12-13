@@ -52,6 +52,9 @@ class Review extends Model
             'reviews_only' => function (FilterBuilder $q) {
                 $q->whereNotNull('review')->whereNot('review', '');
             },
+            'long_reviews_only' => function (FilterBuilder $q) {
+                $q->whereNotNull('review')->whereNot('review', '')->whereRaw('LENGTH(review) > 500');
+            },
         ];
     }
 

@@ -82,10 +82,7 @@ const canSubmit = computed(() => {
 
             <div class="flex flex-col-reverse md:flex-row gap-2">
                 <div class="y space-y-1 md:w-2/3">
-                    <div>
-                        <h2 class="text-2xl font-bold">Review</h2>
-                        <span class="text-ui-500">Minimum: {{ optionals.overall ? 50 : 500 }} chars (including formatting)</span>
-                    </div>
+                    <h2 class="text-2xl font-bold">Review</h2>
                     <TipTap class="pane !p-0 border border-ui-700 grow" v-model="form.body"/>
                 </div>
                 <div class="y space-y-1 md:w-1/3">
