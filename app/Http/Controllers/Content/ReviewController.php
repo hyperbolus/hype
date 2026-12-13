@@ -6,7 +6,6 @@ use App\Actions\CalculateRatings;
 use App\Actions\Hydrate;
 use App\Http\Controllers\Controller;
 use App\Models\Content\Review;
-use Dom\HTMLDocument;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +63,7 @@ class ReviewController extends Controller
             'rating_gameplay' => ['nullable', 'integer', 'between:0,10'],
             'rating_visuals' => ['nullable', 'integer', 'between:0,10'],
             'rating_overall' => ['nullable', 'integer', 'between:0,10'],
-            'body' => ['nullable', 'string', 'min:1']
+            'body' => ['nullable', 'string', 'min:8']
         ]);
 
         // TODO: I think this should be moved to update or something
