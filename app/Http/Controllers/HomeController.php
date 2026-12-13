@@ -29,11 +29,29 @@ class HomeController extends Controller
 
         $fpl = Setting::query()->where('key', '=', 'frontpage_level')->first();
 
-        if ($fpl) $fpl = Level::query()->withCount(['reviews'])->find($fpl->value);
+        if ($fpl && !empty($fpl->value)) {
+            $fpl = Level::query()->withCount(['reviews'])->find($fpl->value);
+        } else {
+            $fpl = null;
+        }
 
         $fpr = Setting::query()->where('key', '=', 'frontpage_review')->first();
 
-        if ($fpr) $fpr = Review::query()->with(['level', 'author'])->find($fpr->value);
+        if ($fpr && !empty($fpr->value)) {
+            $fpr = array_map(fn($id) => trim($id), explode(',', $fpr->value));
+
+            $frps = Review::query()->with(['level', 'author'])->whereIn('id', $fpr)->get()->keyBy('id');
+
+            // Insert level objects in order, if we can
+            $fpr = array_map(function ($id) use ($frps) {
+                return $frps[$id] ?? null;
+            }, $fpr);
+
+            // prune errors
+            $fpr = array_filter($fpr, fn($x) => !is_null($x));
+        } else {
+            $fpr = null;
+        }
 
 //        $dcr = Http::asForm()->withUserAgent('')
 //            ->post('https://www.boomlings.com/database/getGJComments21.php', [

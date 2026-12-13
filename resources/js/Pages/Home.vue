@@ -43,9 +43,11 @@ const props = defineProps({
                     <LevelTicket :level="frontpage_level"/>
                 </div>
 
-                <h2 v-if="frontpage_review" class="font-bold text-2xl">Featured Review</h2>
-                <div v-if="frontpage_review" class="rounded-lg bg-white border-2 border-white !mb-4 [box-shadow:#ffff_0_0_2px_0,#ffaf2b_0_0_15px_0px;]">
-                    <LevelReview :review="frontpage_review"/>
+                <div v-if="frontpage_review">
+                    <h2 class="font-bold text-2xl">Featured Review{{ frontpage_review.length > 1 ? 's' : '' }}</h2>
+                    <div v-for="review in frontpage_review" class="rounded-lg bg-white border-2 border-white !mb-4 [box-shadow:#ffff_0_0_2px_0,#ffaf2b_0_0_15px_0px;]">
+                        <LevelReview :review="review"/>
+                    </div>
                 </div>
 
                 <div class="x justify-between items-center space-x-2">

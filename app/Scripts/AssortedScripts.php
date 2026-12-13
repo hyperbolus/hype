@@ -7,7 +7,6 @@ use App\Actions\CalculateReputation;
 use App\Actions\MacroMetadata;
 use App\Actions\VerifyPremiumPatreon;
 use App\Attributes\Script;
-use App\Models\System\NameChange;
 use App\Models\System\Setting;
 use App\Models\System\User;
 use App\Notifications\Announcement;
@@ -47,17 +46,25 @@ class AssortedScripts
     }
 
     #[Script(
-        title: 'Set featured review',
-        description: 'Set featured review',
+        title: 'Set featured review(s)',
+        description: 'Set featured review comma-separated IDs',
         permissions: ['role:admin', 'role:moderator'],
     )]
     public static function setFeaturedReview(
-        #[Script(title: 'Review ID')]
-        int $id,
+        #[Script(title: 'Review ID(s)')]
+        string $ids,
     ): void
     {
-        $setting = Setting::query()->where('key', 'frontpage_review')->first();
-        $setting->value = $id;
+        $key = 'frontpage_review';
+
+        $setting = Setting::query()->where('key', $key)->first();
+
+        if (!$setting) {
+            $setting = new Setting();
+            $setting->key = $key;
+        }
+
+        $setting->value = $ids;
         $setting->save();
     }
 
