@@ -2,10 +2,12 @@
 
 namespace App\Models\Game;
 
+use App\FilterBuilder;
 use App\Models\Content\Review;
 use App\Models\Content\Tag;
 use App\Models\Content\Video;
 use App\Traits\Sortable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,6 +46,38 @@ class Level extends Model
             'created_at',
         ];
     }
+
+    public function getSortableFilters(): array
+    {
+        $filters = [
+            'unapproved_replays' => function (FilterBuilder $q) {
+                $q->whereHas('replays')->whereDoesntHave('approvedReplays');
+            },
+            'only_platformers' => function (FilterBuilder $q) {
+                $q->where('length', '-1');
+            },
+            'only_classic' => function (FilterBuilder $q) {
+                $q->whereNot('length', '-1');
+            }
+        ];
+
+        if (auth()->check()) {
+            $filters['reviewed'] = function (FilterBuilder $q) {
+                $q->whereHas('reviews', function (Builder $q) {
+                    $q->where('user_id', auth()->id());
+                });
+            };
+            $filters['unreviewed'] = function (FilterBuilder $q) {
+                $q->whereDoesntHave('reviews', function (Builder $q) {
+                    $q->where('user_id', auth()->id());
+                });
+            };
+        }
+
+        return $filters;
+    }
+
+
 
     public function toSearchableArray(): array
     {

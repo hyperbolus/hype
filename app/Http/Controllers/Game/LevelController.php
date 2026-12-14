@@ -49,8 +49,6 @@ class LevelController extends Controller
             'replays.files',
         ]);
 
-//        $level = $level->first();
-
         if (!$level) abort(400);
 
         // Edit replay download links to use our tracked download route
@@ -100,38 +98,24 @@ class LevelController extends Controller
 
     public function index(Request $request): Response
     {
-        $levels = sorting(Level::query()->withCount('reviews'), 'rating_overall');
+        $levels = sorting(Level::query()->withCount('reviews'), 'rating_overall')->filters();
 
         if (auth()->check()) {
             $user = $request->user();
 
             $levels->with(['reviews' => function ($query) use ($user) {
                 $query->where('user_id', $user->id);
-            }])->filters([
-                'reviewed' => function (FilterBuilder $q) use ($user) {
-                    $q->whereHas('reviews', function (Builder $q) use ($user) {
-                        $q->where('user_id', $user->id);
-                    });
-                },
-                'unreviewed' => function (FilterBuilder $q) use ($user) {
-                    $q->whereDoesntHave('reviews', function (Builder $q) use ($user) {
-                        $q->where('user_id', $user->id);
-                    });
-                },
-                'unapproved_replays' => function (FilterBuilder $q) {
-                    $q->whereHas('replays')->whereDoesntHave('approvedReplays');
-                },
-                'only_platformers' => function (FilterBuilder $q) {
-                    $q->where('length', '-1');
-                },
-                'only_classic' => function (FilterBuilder $q) {
-                    $q->whereNot('length', '-1');
-                }
-            ]);
+            }]);
         }
 
-        if (in_array($request->string('sortBy'), ['rating_overall', 'rating_visuals', 'rating_gameplay'/*, 'rating_difficulty'*/])) {
+        if ($request->string('sortBy') == 'reviews_count') {
+            $levels->whereHas('reviews');
+        }
+
+        // Return only charted levels
+        if (in_array($request->string('sortBy'), ['rating_overall', 'rating_visuals', 'rating_gameplay'])) {
             $levels->whereNotNull('levels.' . $request->string('sortBy'));
+            // break ties with review count
             $levels->orderBy('reviews_count', 'desc');
         }
 

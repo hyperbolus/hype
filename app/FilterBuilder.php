@@ -10,6 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class FilterBuilder extends Builder implements Arrayable
 {
+    const string SORT_BY_DEFAULT = 'created_at';
     protected array $directions = [
         'desc',
         'asc',
@@ -23,7 +24,8 @@ class FilterBuilder extends Builder implements Arrayable
 
     protected string $direction = 'desc';
 
-    protected string $sortBy = 'created_at';
+    protected string $sortBy = self::SORT_BY_DEFAULT;
+    protected string $sortByDefault = self::SORT_BY_DEFAULT;
 
     protected array $paginatorOptions = [
         'default' => 10,
@@ -50,7 +52,7 @@ class FilterBuilder extends Builder implements Arrayable
      * @param string $default
      * @return $this
      */
-    public function sortOrderBy(?array $sortable = null, string $default = 'created_at'): FilterBuilder
+    public function sortOrderBy(?array $sortable = null, string $default = self::SORT_BY_DEFAULT): FilterBuilder
     {
         $sortDir = request()->string('sortDir', 'desc');
         $this->direction = in_array($sortDir, $this->directions) ? $sortDir : 'desc';
@@ -63,6 +65,7 @@ class FilterBuilder extends Builder implements Arrayable
         // Make sure any sortable attribute is in our allow-list
         // Otherwise silently switch to created_at
         $this->sortBy = in_array($this->sortBy, array_left($sortable)) ? $this->sortBy : $default;
+        $this->sortByDefault = $default;
 
         // Check if attribute has callable, else run orderBy
         if (array_key_exists($this->sortBy, $sortable) && $sortable[$this->sortBy] instanceof \Closure) {
@@ -75,22 +78,21 @@ class FilterBuilder extends Builder implements Arrayable
     }
 
     public function getSortableAttributes(): array {
-        // If the model does not define its sortable attributes, default to created_at
-        return in_array(Sortable::class, class_uses_recursive($this->model)) ? $this->model->getSortableAttributes() : ['created_at'];
+        // If the model does not define its sortable attributes, use a default
+        return in_array(Sortable::class, class_uses_recursive($this->model)) ? $this->model->getSortableAttributes() : [self::SORT_BY_DEFAULT];
     }
 
     public function getSortableFilters(): array {
-        // If the model does not define its sortable attributes, default to created_at
         return in_array(Sortable::class, class_uses_recursive($this->model)) ? $this->model->getSortableFilters() : [];
     }
 
     /**
+     * Enables model filters, optionally you can pass your own
      * @param array<string, \Closure> $filters
      * @return $this
      */
     public function filters(?array $filters = null, bool $merge = false): FilterBuilder
     {
-        // TODO: option to merge provided and model filters
         $this->filters = $filters ?? $this->getSortableFilters();
         if (!is_null($filters) && $merge) $this->filters = array_merge($filters, $this->getSortableFilters());
 
@@ -148,8 +150,8 @@ class FilterBuilder extends Builder implements Arrayable
         if ($trimmed) {
             if ($query['sortDir'] === 'desc') unset($query['sortDir']);
             if ($query['filter'] === 'all') unset($query['filter']);
-            if ($query['perPage'] === $this->paginatorOptions['default']) unset($query['perPage']);
-            // todo: figure out how to detect sortBy default
+            if ($query['perPage'] == $this->paginatorOptions['default']) unset($query['perPage']);
+            if ($query['sortBy'] === $this->sortByDefault) unset($query['sortBy']);
         }
 
         return $query;

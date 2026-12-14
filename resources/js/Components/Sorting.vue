@@ -63,7 +63,7 @@ const transformName = (str) => str.split('_').map((w) => w.charAt(0).toUpperCase
                 </template>
             </Dropdown>
         </div>
-        <div v-if="isAuthenticated() && sorting.filters.length" class="x space-x-2 items-center">
+        <div v-if="sorting.filters.length" class="x space-x-2 items-center">
             <Dropdown align="left">
                 <template #trigger>
                     <div class="x items-center space-x-2 pane !px-2 !py-1 rounded text-sm cursor-pointer">
