@@ -21,7 +21,8 @@ import DifficultyFace from "@/Components/DifficultyFace.vue";
 const props = defineProps({
     review: Object,
     level: Object,
-    weight: Number
+    weight: Number,
+    expanded: Boolean,
 });
 
 const list = {
@@ -53,7 +54,9 @@ const body = useTemplateRef('body');
 const { height } = useElementSize(body);
 
 watch(height, () => {
+    if (props.expanded && expanded.value) return;
     long.value = height.value !== body.value.$el.parentElement.clientHeight;
+    if (long.value) expanded.value = true;
 });
 
 const form = useForm({
@@ -83,6 +86,7 @@ const submit = () => {
 };
 
 const prefs = getPrefs();
+const forceRating = ref(false);
 </script>
 <template>
     <div class="y">
@@ -109,18 +113,25 @@ const prefs = getPrefs();
                         <Timestamp class="w-fit text-sm text-ui-500" position="right" :time="review.created_at"/>
                     </div>
                 </div>
-                <div @mouseenter="hovering = true" @mouseleave="hovering = false" class="x space-x-2 items-stretch h-full text-sm text-ui-400">
-                    <span class="[text-orientation:mixed] [writing-mode:sideways-lr] text-center text-xs tracking-tighter" :class="{'invisible': !hovering}">AVERAGE</span>
-                    <div v-for="(item, key) in list" class="y items-end justify-center bg-ui-950 rounded-md px-2 py-1 first-of-type:!ml-0.5">
-                        <div class="x items-center">
-                            <template v-if="prefs.data.rating_comparators && !hovering && lvl && review[key] !== null">
-                                <Icon v-if="lvl[key] !== null && review[key] > lvl[key] + 0.5 || review[key] < lvl[key] - 0.5" name="arrow-up" scale="size-4" class="mr-0.5" :class="{'rotate-180': review[key] < lvl[key],'text-green-500': review[key] > lvl[key] + 2.5, 'text-red-500': review[key] < lvl[key] - 2.5}"/>
-                                <Icon v-else-if="review[key] !== null && !lvl[key]" name="plus" scale="size-4" class="mr-0.5 text-ui-500"/>
-                                <span v-else class="font-bold text-lg px-1">&thickapprox;</span>
-                            </template>
-                            <span class="font-bold text-2xl">{{ prefs.data.zen ? '😌' : displayRating(hovering ? lvl[key] : review[key], hovering ? 2 : 0) }}<span class="text-sm font-normal text-ui-700">/10{{ key === 'rating_difficulty' ? '0' : '' }}</span></span>
+                <div class="flex flex-col md:flex-row gap-2 items-center">
+                    <div v-if="!prefs.data.zen || forceRating" @mouseenter="hovering = true" @mouseleave="hovering = false" class="x space-x-2 items-stretch h-full text-sm text-ui-400">
+                        <span class="[text-orientation:mixed] [writing-mode:sideways-lr] text-center text-xs tracking-tighter" :class="{'invisible': !hovering}">AVERAGE</span>
+                        <div v-for="(item, key) in list" class="y items-end justify-center bg-ui-950 rounded-md px-2 py-1 first-of-type:!ml-0.5">
+                            <div class="x items-center">
+                                <template v-if="prefs.data.rating_comparators && !hovering && lvl && review[key] !== null">
+                                    <Icon v-if="lvl[key] !== null && review[key] > lvl[key] + 0.5 || review[key] < lvl[key] - 0.5" name="arrow-up" scale="size-4" class="mr-0.5" :class="{'rotate-180': review[key] < lvl[key],'text-green-500': review[key] > lvl[key] + 2.5, 'text-red-500': review[key] < lvl[key] - 2.5}"/>
+                                    <Icon v-else-if="review[key] !== null && !lvl[key]" name="plus" scale="size-4" class="mr-0.5 text-ui-500"/>
+                                    <span v-else class="font-bold text-lg px-1">&thickapprox;</span>
+                                </template>
+                                <span class="font-bold text-2xl">{{ displayRating(hovering ? lvl[key] : review[key], hovering ? 2 : 0) }}<span class="text-sm font-normal text-ui-700">/10{{ key === 'rating_difficulty' ? '0' : '' }}</span></span>
+                            </div>
+                            <span class="text-xs">{{ item }}</span>
                         </div>
-                        <span class="text-xs">{{ item }}</span>
+                    </div>
+                    <div @click="forceRating = !forceRating" v-if="prefs.data.zen" class="x items-center gap-2 text-ui-500 mx-4 bg-ui-950/50 backdrop-blur px-2 py-1 border border-ui-500/50 rounded-lg cursor-pointer">
+                        <Icon v-if="forceRating" name="signal"/>
+                        <Icon v-else name="signal-slash"/>
+                        <span>Zen Mode</span>
                     </div>
                 </div>
             </div>
@@ -128,7 +139,7 @@ const prefs = getPrefs();
                 <div class="w-full" :class="{'max-h-48 overflow-hidden': !expanded, '[mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_25%,rgba(0,0,0,0.1)_85%,rgba(0,0,0,0)_100%);]': long && !expanded}">
                     <TipTap :key="review.id" ref="body" :editable="false" v-model="review.review"/>
                 </div>
-                <button v-if="long" @click="expanded = !expanded" class="py-1 z-20 bg-ui-600 px-2 rounded text-xs my-1" :class="{'absolute bottom-1 tracking-widest uppercase': !expanded}">read {{ expanded ? 'less' : 'more' }}...</button>
+                <button v-if="long" @click="expanded = !expanded" class="py-1 z-20 bg-ui-600 px-2 rounded text-xs my-1 tracking-widest uppercase" :class="{'absolute bottom-1': !expanded}">read {{ expanded ? 'less' : 'more' }}...</button>
             </div>
             <div class="z-10 y sm:flex-row justify-between items-center w-full gap-2 mt-2">
                 <div class="x space-x-2 items-center">
