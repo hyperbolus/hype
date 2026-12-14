@@ -33,7 +33,7 @@ const prefs = getPrefs();
     <div class="relative z-10 justify-center w-full sm:w-fit">
         <div class="z-10 relative grid items-end gap-4 py-1.5 px-4 -[text-shadow:black_0_0_10px]" :class="prefs.data.zen ? 'pr-8' : 'grid-cols-4'">
             <div class="x justify-center sm:justify-start">
-                <Tooltip v-if="isAuthenticated()" @mouseenter="hovered = true" @mouseleave="hovered = false" class="group" position="top-right" :message="reviewMessage">
+                <Tooltip v-if="!isAuthenticated()" @mouseenter="hovered = true" @mouseleave="hovered = false" class="group" position="top-right" :message="reviewMessage">
                     <div class="x items-center">
                         <span class="text-xs uppercase">Reviews</span>
                         <Icon v-if="hasRating && hasReview" name="check" size="16" scale="size-4" class="text-green-500 relative left-1.5"/>
@@ -42,10 +42,6 @@ const prefs = getPrefs();
                     </div>
                     <span class="text-lg font-bold">{{ level.reviews_count ?? 'N/A' }}</span>
                 </Tooltip>
-                <div v-else-if="level.reviews_count" class="y">
-                    <span class="text-xs uppercase">Reviews</span>
-                    <span class="text-lg font-bold">{{ level.reviews_count }}</span>
-                </div>
             </div>
             <template v-if="!prefs.data.zen">
                 <div v-for="(rating, key) in list" class="y items-center sm:items-start">
