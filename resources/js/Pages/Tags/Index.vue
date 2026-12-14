@@ -4,7 +4,7 @@ import AppLayout from "@/Layouts/Dash.vue";
 import route from 'ziggy-js'
 import Input from "@/Jetstream/Input.vue";
 import Button from "@/Jetstream/Button.vue";
-import {onBeforeMount, ref} from "vue";
+import {onBeforeMount, ref, watch} from "vue";
 import {isAdmin} from "@/util.js";
 import Icon from "@/Components/Icon.vue";
 import Tooltip from "@/Components/Tooltip.vue";
@@ -14,7 +14,7 @@ const props = defineProps({
 });
 
 const form = useForm({
-    tag: ''
+    tag: '',
 });
 
 const submit = () => {
@@ -25,18 +25,38 @@ const submit = () => {
 
 const buckets = ref({});
 const directory = ref([]);
+const chronological = ref(false);
 
 onBeforeMount(() => {
+    sort();
+});
+
+watch(chronological, () => sort(chronological));
+
+const sort = (chronological = false) => {
     const sorted = Object.keys(props.tags).sort((a, b) => {
-        return props.tags[a].name.localeCompare(props.tags[b].name);
+        if (chronological) {
+            return props.tags[a].name.localeCompare(props.tags[b].name);
+        }
+
+        if (props.tags[a].created_at < props.tags[b].created_at) {
+            return -1;
+        } else if (props.tags[a].created_at > props.tags[b].created_at) {
+            return 1;
+        }
+
+        return 0;
     });
 
     let _buckets = {};
 
     for (let tag in sorted) {
-        let key = props.tags[tag].name.substring(0, 1).toUpperCase();
+        let key = '';
 
-        if (!/[a-zA-Z]/g.test(key)) key = '#';
+        if (!chronological.value) {
+            key = props.tags[tag].name.substring(0, 1).toUpperCase()
+            if (!/[a-zA-Z]/g.test(key)) key = '#';
+        }
 
         if (!_buckets.hasOwnProperty(key)) {
             _buckets[key] = [];
@@ -47,7 +67,7 @@ onBeforeMount(() => {
 
     buckets.value = _buckets;
     directory.value = Object.keys(buckets.value).sort();
-});
+}
 
 const format = Intl.NumberFormat('en-US', {
     notation: "compact",
@@ -59,11 +79,14 @@ const tiny = n => format.format(n);
 <template>
     <app-layout>
         <div class="flex flex-col space-y-2" :class="isAdmin() ? 'md:w-3/4' : 'w-full'">
-            <h1 class="font-bold text-2xl capitalize">Level Tags</h1>
-            <div class="columns-1 sm:columns-2 lg:columns-3" :class="{'xl:columns-4': !isAdmin()}">
-                <div v-for="bucket in directory" class="flex flex-col pb-2 gap-1 break-inside-avoid-column">
+            <div class="flex justify-between items-center gap-2">
+                <h1 class="font-bold text-2xl capitalize">Level Tags</h1>
+                <button @click="chronological = !chronological" class="px-2 py-1 rounded-lg bg-blue-500 text-white font-bold">Sort {{ chronological ? 'Alphabetically' : 'By Date Added' }}</button>
+            </div>
+            <div :class="{'xl:columns-4': !isAdmin() && !chronological, 'columns-1 sm:columns-2 lg:columns-3': !chronological}">
+                <div v-for="bucket in directory" class="pb-2" :class="{'xl:columns-4': !isAdmin() && chronological, 'columns-1 sm:columns-2 lg:columns-3 gap-4': chronological, 'flex flex-col break-inside-avoid-column gap-1': !chronological}">
                     <h2 class="text-4xl font-bold text-center">{{ bucket }}</h2>
-                    <Link v-for="tag in buckets[bucket]" :href="route('tags.show', tags[tag].id)" class="flex justify-between bg-ui-900 rounded-lg px-2 py-1">
+                    <Link v-for="tag in buckets[bucket]" :href="route('tags.show', tags[tag].id)" class="flex justify-between bg-ui-900 rounded-lg px-2 py-1" :class="{'mb-1 break-inside-avoid-column': chronological}">
                         <div class="flex items-center gap-1">
                             <span class="grow">{{ tags[tag].name }}</span>
                             <Tooltip message="Wiki Article">
