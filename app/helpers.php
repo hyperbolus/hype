@@ -146,6 +146,13 @@ if (! function_exists('base64_urlencode')) {
     }
 }
 
+if (! function_exists('base64_urldecode')) {
+    function base64_urldecode($string): bool|string
+    {
+        return base64_decode(strtr($string, '-_', '+/'), true);
+    }
+}
+
 if (! function_exists('premium_request')) {
     function premium_request(): bool|string
     {
@@ -153,9 +160,9 @@ if (! function_exists('premium_request')) {
     }
 }
 
-if (! function_exists('base64_urldecode')) {
-    function base64_urldecode($string): bool|string
+if (! function_exists('lerp')) {
+    function lerp(float $a, float $b, float $t): float
     {
-        return base64_decode(strtr($string, '-_', '+/'), true);
+        return $a + $t * ($b - $a);
     }
 }

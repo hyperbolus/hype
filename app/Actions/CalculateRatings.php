@@ -10,19 +10,19 @@ use Illuminate\Support\Facades\Cache;
 
 class CalculateRatings
 {
-    private static function score($avg, $reviews, $difficulty = false)
+    const int CHART_THRESHOLD = 5;
+    const int WEIGHT_THRESHOLD = 15;
+
+    private static function score(float $avg, float $count, int $scale = 10): float
     {
-        // Don't average if before x
-        if ($reviews < 5) return null;
+        $threshold = self::WEIGHT_THRESHOLD;
+        $all_avg = 6;
+        $confidence = 10;
+        $theta = 0.44;
 
-        $lerp = fn(float $a, float $b, float $t) => $a + $t * ($b - $a);
-
-        $all_avg = $difficulty ? 10 : 5;
-        $confidence = $difficulty ? 1 : 10;
-
-        // Don't weight after x
-        if ($reviews < 5) {
-            return $lerp($avg, ($avg * $reviews + $confidence * $all_avg) / ($reviews + $confidence), 0.44);
+        // Don't weight after $threshold reached
+        if ($count < $threshold) {
+            return lerp($avg, ($avg * $count + $confidence * $all_avg) / ($count + $confidence), $theta);
         } else {
             return $avg;
         }
@@ -30,32 +30,54 @@ class CalculateRatings
 
     public static function rankings(bool $force = false)
     {
+        // Multiple levels can occupy one rank, they tie, the amount is joint_ranked.
+        // The next rank is the previous, tied, rank + number of tied levels occupying that rank.
+        // ex. #1 no tie, #2 3-way tie, next rank is #5
+        // As such, it is possible for the top 100 "rankings" to contain more than 100 "levels".
+        // The frontend will only show the rank badge if the level's rank <= 100
+        // But levels ranked beyond #100 may still have a filled-in rank
+        // Since in the DB we need to select levels, we need to guess how many to check
+
+        // CAUTION: Still, it remains possible, though unlikely, for a rank <= 100 to have any number of levels
+        // So we set a limit with decent headroom for this. ex. Level is rank #100 (999-way tie)
+        // NOTE: As the site grows this might need adjusting
+        $limit = 200;
+
+        // Because this is fairly expensive to do on every request we'll cache it.
+        // TODO@optimization: When a rating is submitted, force invalidate/regenerate cache so it is never out of date?
         $rankings = Cache::get('levels:rankings');
 
         if (!$rankings || $force) {
-            $top100 = Level::query()
+            // We only rank by overall
+            // TODO@maybe: Rank by all types of ratings? They don't get used muc though
+            $top = Level::query()
                 ->select(['id', 'name', 'rating_overall'])
                 ->withCount('reviews')
-                ->orderBy('rating_overall', 'desc')
-                ->orderBy('reviews_count', 'desc')
-                ->limit(150) // TODO: might need an increase for ties over 100 barrier
+                ->orderByDesc('rating_overall')
+                ->orderByDesc('reviews_count')
+                ->limit($limit)
                 ->get();
 
-            for ($i = 0; $i < $top100->count(); $i++) {
-                if ($i > 0 && $top100[$i]['rating_overall'] === $top100[$i - 1]['rating_overall']) {
-                    $rank = $top100[$i - 1]['rank'];
+            for ($i = 0; $i < $top->count(); $i++) {
+                // Check if current level score matches previous level score. If equal they tie for that rank.
+                if ($i > 0 && $top[$i]['rating_overall'] === $top[$i - 1]['rating_overall']) {
+                    // Copy rank of tied level before.
+                    // This will cascade for further score ties in a chain of n-way ties.
+                    $rank = $top[$i - 1]['rank'];
                 } else {
+                    // Ranks start at 1 not 0, so we add 1
                     $rank = $i + 1;
                 }
-                $top100[$i] = [
-                    'id' => $top100[$i]->id,
-                    'rating_overall' => $top100[$i]['rating_overall'],
+
+                $top[$i] = [
+                    'id' => $top[$i]->id,
+                    'rating_overall' => $top[$i]['rating_overall'],
                     'rank' => $rank,
                 ];
             }
 
-            Cache::put('levels:rankings', $top100, now()->addHour());
-            $rankings = $top100;
+            Cache::put('levels:rankings', $top, now()->addHour());
+            $rankings = $top;
         }
 
         return $rankings;
@@ -76,16 +98,22 @@ class CalculateRatings
         return [];
     }
 
-    public static function all(): void
+    public static function all(?array $ids = null): void
     {
-        $threshold = 5;
+        $threshold = self::CHART_THRESHOLD;
         $chunk_select = 4000;
         $chunk_update = 1000;
         $columns = ['gameplay', 'visuals', 'overall'];
 
         // Reset all level averages
-        Level::withoutTimestamps(function () {
-            Level::query()->update([
+        Level::withoutTimestamps(function () use ($ids) {
+            $q = Level::query();
+
+            if (is_array($ids)) {
+                $q = $q->whereIn('id', $ids);
+            }
+
+            $q->update([
                 'rating_gameplay' => null,
                 'rating_visuals' => null,
                 'rating_overall' => null
@@ -97,14 +125,20 @@ class CalculateRatings
         $counts = array_fill_keys($columns, []);
         $totals = array_fill_keys($columns, []);
 
+        // TODO@optimize: take two k:v arrays one for list of banned_at > now() one for weight IS NOT <default>
         $users = User::query()
             ->select(['id', 'weight', 'banned_at'])
             ->whereHas('reviews')
             ->get()
             ->keyBy('id');
 
-        Review::query()
-            ->select(['id', 'rating_gameplay', 'rating_visuals', 'rating_overall', 'weight', 'level_id', 'user_id'])
+        $q = Review::query();
+
+        if (is_array($ids)) {
+            $q = $q->whereIn('level_id', $ids);
+        }
+
+        $q->select(['id', 'rating_gameplay', 'rating_visuals', 'rating_overall', 'weight', 'level_id', 'user_id'])
             ->chunk($chunk_select, function (Collection $reviews) use (&$users, &$counts, &$totals, &$levels, &$columns) {
                 for ($i = 0, $count = $reviews->count(); $i < $count; $i++) {
                     $review = $reviews[$i];
@@ -128,8 +162,6 @@ class CalculateRatings
                     // Review's weight trumps all weights
                     $weight = $review->weight ?? $weight;
 
-
-
                     // Tally up weighted scores
                     array_map(function ($column) use (&$totals, &$counts, &$level_id, &$review, &$weight) {
                         // Don't accumulate if rating was null
@@ -146,20 +178,27 @@ class CalculateRatings
 
         $updates = [];
 
-        // average out review tallies if the count is over threshold
+        // average our review tallies if the count is over threshold
         for ($i = 0, $count = count($levels); $i < $count; $i++) {
             $id = $levels[$i];
 
             $update = [
                 'id' => $levels[$i],
                 'rating_gameplay' => null,
+                'rating_gameplay_weighted' => null,
                 'rating_visuals' => null,
+                'rating_visuals_weighted' => null,
                 'rating_overall' => null,
+                'rating_overall_weighted' => null,
             ];
 
             array_map(function ($c) use (&$counts, &$totals, &$id, &$threshold, &$update) {
                 // If review count passes threshold, then calculate the final average score
-                if ($counts[$c][$id] >= $threshold) $update['rating_' . $c] = $totals[$c][$id] / $counts[$c][$id];
+                if ($counts[$c][$id] >= $threshold) {
+                    $avg = $totals[$c][$id] / $counts[$c][$id];
+                    $update['rating_' . $c] = self::score($avg, $counts[$c][$id]);
+                    // $update['rating_' . $c . '_weighted'] = self::score($avg, $counts[$c][$id]);
+                }
             }, $columns);
 
             $updates[] = $update;
@@ -180,84 +219,6 @@ class CalculateRatings
 
     public static function level(Level $level): void
     {
-        $reviews = Review::query()
-            ->select(['id', 'rating_difficulty', 'rating_gameplay', 'rating_visuals', 'rating_overall', 'weight', 'level_id', 'user_id'])
-            ->where('level_id', '=', $level->id)
-            ->get()
-            ->keyBy('id');
-
-        $users = User::query()
-            ->select(['id', 'weight', 'banned_at'])
-            ->whereHas('reviews')
-            ->get()
-            ->keyBy('id');
-
-        $level->update(self::filter($reviews, $users));
-    }
-
-    /**
-     * @param Collection|null $reviews
-     * @param Collection $users
-     * @return array
-     */
-    private static function filter(?Collection $reviews, Collection $users): array
-    {
-        $counts = [
-            'rating_difficulty' => 0,
-            'rating_gameplay' => 0,
-            'rating_visuals' => 0,
-            'rating_overall' => 0,
-        ];
-
-        $scores = [
-            'rating_difficulty' => 0,
-            'rating_gameplay' => 0,
-            'rating_visuals' => 0,
-            'rating_overall' => 0,
-        ];
-
-        if (!$reviews) return $scores;
-
-        $reviews->map(function (Review $review) use (&$counts, &$scores, &$users) {
-            $weight = 0;
-            if ($users->has($review->user_id)) {
-                $user = $users->get($review->user_id);
-                $weight = $user->banned_at === null ? $user->weight : 0;
-            }
-            $weight = $review->weight ?? $weight;
-
-            if ($review->rating_difficulty !== null) {
-                $counts['rating_difficulty'] += $weight;
-                $scores['rating_difficulty'] += $review->rating_difficulty * $weight;
-            }
-            if ($review->rating_gameplay !== null) {
-                $counts['rating_gameplay'] += $weight;
-                $scores['rating_gameplay'] += $review->rating_gameplay * $weight;
-            }
-            if ($review->rating_visuals !== null) {
-                $counts['rating_visuals'] += $weight;
-                $scores['rating_visuals'] += $review->rating_visuals * $weight;
-            }
-            if ($review->rating_overall !== null) {
-                $counts['rating_overall'] += $weight;
-                $scores['rating_overall'] += $review->rating_overall * $weight;
-            }
-        });
-
-        return [
-            'rating_difficulty' => $counts['rating_difficulty'] < 5 ? null : $scores['rating_difficulty'] / $counts['rating_difficulty'],
-            'rating_gameplay' => $counts['rating_gameplay'] < 5 ? null : $scores['rating_gameplay'] / $counts['rating_gameplay'],
-            'rating_visuals' => $counts['rating_visuals'] < 5 ? null : $scores['rating_visuals'] / $counts['rating_visuals'],
-            'rating_overall' => $counts['rating_overall'] < 5 ? null : $scores['rating_overall'] / $counts['rating_overall'],
-        ];
-
-        // for weighting:
-
-//        return [
-//            'rating_difficulty' => self::score($difficulty->avg('rating_difficulty'), $difficulty->count(), true),
-//            'rating_gameplay' => self::score($gameplay->avg('rating_gameplay'), $gameplay->count()),
-//            'rating_visuals' => self::score($visuals->avg('rating_visuals'), $visuals->count()),
-//            'rating_overall' => self::score($overall->avg('rating_overall'), $overall->count()),
-//        ];
+        self::all([$level->id]);
     }
 }
