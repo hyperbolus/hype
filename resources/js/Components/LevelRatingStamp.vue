@@ -33,7 +33,7 @@ const prefs = getPrefs();
     <div class="relative z-10 justify-center w-full sm:w-fit">
         <div class="z-10 relative grid items-end gap-4 py-1.5 px-4 -[text-shadow:black_0_0_10px]" :class="prefs.data.zen ? 'pr-8' : 'grid-cols-4'">
             <div class="x justify-center sm:justify-start">
-                <Tooltip v-if="!isAuthenticated()" @mouseenter="hovered = true" @mouseleave="hovered = false" class="group" position="top-right" :message="reviewMessage">
+                <Tooltip @mouseenter="hovered = true" @mouseleave="hovered = false" class="group" position="top-right" :message="reviewMessage">
                     <div class="x items-center">
                         <span class="text-xs uppercase">Reviews</span>
                         <Icon v-if="hasRating && hasReview" name="check" size="16" scale="size-4" class="text-green-500 relative left-1.5"/>
