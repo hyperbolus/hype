@@ -116,6 +116,14 @@ export const getGame = () => {
     return useSettingsStore().settings['game'] ? useSettingsStore().settings['game']['value'] : '';
 }
 
+export const hasRelationship = (type, user) => {
+    if (isGuest()) return false;
+
+    if (typeof user === 'object') user = user?.id ?? '';
+
+    return usePage().props.user.relationships[type]?.hasOwnProperty(user);
+}
+
 export const siteName = () => {
     if (settings('_subsite') === 'wiki') return 'Wiki';
 
@@ -169,6 +177,10 @@ export const isModerator = () => {
 }
 export const isAuthenticated = () => {
     return usePage().props.auth;
+}
+
+export const isGuest = () => {
+    return !usePage().props.auth;
 }
 
 export const isPremium = (user = null) => {

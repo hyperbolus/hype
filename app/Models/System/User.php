@@ -261,6 +261,10 @@ class User extends Authenticatable implements MustVerifyEmail
     // </editor-fold>
 
     // <editor-fold desc="Relationships">
+    public function relationships(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->withPivot(['id', 'type', 'category', 'accepted']);
+    }
 
     public function linkedAccounts(): HasMany
     {

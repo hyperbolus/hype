@@ -5,11 +5,11 @@ import route from "ziggy-js";
 import Avatar from "@/Components/Avatar.vue";
 import TipTap from "@/Components/TipTap.vue";
 import Timestamp from "@/Components/Timestamp.vue";
-import {nextTick, onBeforeMount, onMounted, onUpdated, ref} from "vue";
+import {computed, onBeforeMount, onUpdated, ref} from "vue";
 import prettyBytes from "pretty-bytes";
 import Lightbox from "@/Components/Lightbox.vue";
 import ReportModal from "@/Components/ReportModal.vue";
-import {isAuthenticated, readonly} from "@/util.js";
+import {hasRelationship, isAuthenticated, isGuest, readonly} from "@/util.js";
 import Tooltip from "@/Components/Tooltip.vue";
 import UserTitle from "@/Components/UserTitle.vue";
 import {isAdmin, isUser} from "../util";
@@ -73,12 +73,24 @@ onBeforeMount(() => {
         setTimeout(() => highlighted.value = false, 1500)
     }
 });
+
+const forceUnmute = ref(false);
+
+const muted = computed(() => {
+    if (isGuest() || forceUnmute.value) return false;
+
+    return hasRelationship(3, props.post.author_id);
+});
 </script>
 <template>
     <div :id="`~post/${post.id}`" class="y pane !p-0 border border-ui-700 outline transition-[outline-color] duration-1000" :class="{'outline-blue-500': highlighted, 'outline-transparent': !highlighted}">
         <div class="flex flex-col md:flex-row">
             <div v-if="postbit" class="relative rounded-tl-lg bg-ui-800 !bg-opacity-50 shrink-0 items-center md:border-r border-r-ui-700">
-                <div class="flex md:flex-col md:items-center z-10 gap-4 p-4 sticky top-0 md:w-48">
+                <div v-if="muted" class="x items-center gap-2 px-2 py-2 h-full">
+                    <Avatar :user="user" size="size-6"/>
+                    <Username :user="user"/>
+                </div>
+                <div v-else class="flex md:flex-col md:items-center z-10 gap-4 p-4 sticky top-0 md:w-48">
                     <div v-if="user.postbit_url" class="absolute rounded-tl-lg -z-10 top-0 left-0 w-full h-full opacity-50" :style="'-webkit-mask:linear-gradient(rgba(255, 255, 255, 0.65) 50%, transparent 100%);background-image: url(\'' + user.postbit_url + '\');background-size:cover;background-position:top;'"></div>
                     <div class="hidden md:flex flex-col gap-1 text-center items-center py-1">
                         <span class="x items-center gap-1.5 z-50"><Username :flag="true" :class="{'glass px-2 backdrop-blur-sm': user.postbit_url}" :user="user"/></span>
@@ -110,31 +122,30 @@ onBeforeMount(() => {
                 </div>
             </div>
             <div class="y w-full min-w-0">
-                <div class="y h-full w-full justify-between p-4 gap-2">
-                    <div class="x justify-between items-center text-xs">
-                        <div class="x gap-1 items-center " :class="preview ? 'text-amber-500' : 'text-ui-400'">
-                            <template v-if="!preview">
-                                <span v-if="user.id === op" class="text-xs bg-ui-800 rounded px-2 py-0.5 font-bold">OP</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 w-3 h-3">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
-                                </svg>
-                            </template>
-                            <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 w-3 h-3">
-                                <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                            </svg>
-                            <span v-if="!preview">{{ new Date(post.created_at).toLocaleString([], {day: '2-digit', month: '2-digit', year:'2-digit', hour: '2-digit', minute: '2-digit'}) }}</span>
-                            <span v-else>THIS JUST A PREVIEW, YOU STILL NEED TO POST YOUR MESSAGE</span>
-                        </div>
-                        <div v-if="!preview && postbit" class="x items-center space-x-1">
-                            <span v-if="post.ip">(IP: {{ post.ip }})</span>
-                            <span class="opacity-50">ID: {{ post.id }}</span>
-                            <input v-if="isAdmin()" type="checkbox" class="rounded bg-ui-800 !hidden"/>
+                <div class="x justify-between items-center text-xs" :class="muted ? 'p-2' : 'px-2 pt-2'">
+                    <div class="x gap-1 items-center " :class="preview ? 'text-amber-500' : 'text-ui-400'">
+                        <Icon v-if="preview" size="16" name="exclamation-triangle" scale="size-3"/>
+                        <template v-else>
+                            <span v-if="user.id === op" class="text-xs bg-ui-800 rounded-lg px-2 py-0.5 font-bold">OP</span>
+                            <Icon size="16" name="clock" scale="size-3"/>
+                        </template>
+                        <span v-if="!preview">{{ new Date(post.created_at).toLocaleString([], {day: '2-digit', month: '2-digit', year:'2-digit', hour: '2-digit', minute: '2-digit'}) }}</span>
+                        <span v-else>THIS JUST A PREVIEW, YOU STILL NEED TO POST YOUR MESSAGE</span>
+                    </div>
+                    <div v-if="!preview && postbit" class="x items-center space-x-2">
+                        <span class="opacity-50">ID: {{ post.id }}</span>
+                        <div v-if="hasRelationship(3, user)" @click="forceUnmute = !forceUnmute" class="x gap-1.5 items-center cursor-pointer px-2 py-1 rounded-lg border border-ui-700 bg-ui-800 text-ui-400">
+                            <Icon v-if="forceUnmute" name="speaker-wave" scale="size-5"/>
+                            <Icon v-else name="speaker-x-mark" scale="size-5"/>
+                            <span>{{ forceUnmute ? 'Hide' : 'Show' }}</span>
                         </div>
                     </div>
+                </div>
+                <div v-if="!muted" class="y h-full w-full justify-between px-2 pb-2 gap-2">
                     <p v-if="!post.body" class="text-ui-800 text-3xl text-center h-1/2">This post is empty... Like your soul...</p>
-                    <div v-else class="h-full w-full">
+                    <div v-else class="h-full w-full p-2">
                         <div class="y justify-between">
-                            <TipTap class="border-none border-ui-700 rounded-md" :editable="false" v-model="post.body"/>
+                            <TipTap :editable="false" v-model="post.body"/>
                             <details class="text-xs" v-if="isAdmin()">
                                 <summary class="opacity-50 cursor-pointer">Raw Message</summary>
                                 <pre class="w-full overflow-x-auto">{{ post.body }}</pre>
@@ -204,7 +215,7 @@ onBeforeMount(() => {
                 </div>
             </div>
         </div>
-        <div v-if="!preview && post.reactions && post.reactions.length > 0" class="x z-10 items-center border-t p-2 space-x-2 border-t-ui-700">
+        <div v-if="!preview && post.reactions && post.reactions.length > 0 && !muted" class="x z-10 items-center border-t p-2 space-x-2 border-t-ui-700">
             <div class="x items-center space-x-1 text-green-500">
                 <Icon name="heart" scale="size-4"/>
                 <span>{{ post.reactions.length }}</span>

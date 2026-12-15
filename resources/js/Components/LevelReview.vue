@@ -4,14 +4,23 @@ import Username from "@/Components/Username.vue";
 import Lightbox from "@/Components/Lightbox.vue";
 import {Link, useForm} from "@inertiajs/vue3";
 import ReportModal from "@/Components/ReportModal.vue";
-import {displayRating, getPrefs, isAdmin, isAuthenticated, isModerator, isUser} from "@/util.js";
+import {
+    displayRating,
+    getPrefs,
+    hasRelationship,
+    isAdmin,
+    isAuthenticated,
+    isGuest,
+    isModerator,
+    isUser
+} from "@/util.js";
 import route from "ziggy-js";
 import TipTap from "@/Components/TipTap.vue";
 import Timestamp from "@/Components/Timestamp.vue";
 import Icon from "@/Components/Icon.vue";
 import Tooltip from "@/Components/Tooltip.vue";
 import Dropdown from "@/Jetstream/Dropdown.vue";
-import {ref, useTemplateRef, watch} from "vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import UserFlag from "@/Components/UserFlag.vue";
 import WeightBadge from "@/Components/WeightBadge.vue";
 import {useElementSize} from "@vueuse/core";
@@ -86,7 +95,15 @@ const submit = () => {
 };
 
 const prefs = getPrefs();
-const forceRating = ref(false);
+const forceRating = ref(false)
+
+const forceUnmute = ref(false);
+
+const muted = computed(() => {
+    if (isGuest() || forceUnmute.value) return false;
+
+    return hasRelationship(3, props.review.user_id);
+});
 </script>
 <template>
     <div class="y @container">
@@ -96,7 +113,7 @@ const forceRating = ref(false);
                 <img class="absolute inset-0 w-full h-full object-cover" loading="lazy" alt="" :src="review.level.banner_url ?? 'https://levelthumbs.prevter.me/thumbnail/' + review.level.id + '/small'"/>
             </div>
             <div class="z-10 flex flex-col @md:flex-row gap-2 items-center w-full justify-between">
-                <div v-if="review.level" class="x items-center space-x-4">
+                <div v-if="review.level && (!muted || !review.author)" class="x items-center space-x-4">
                     <Link :href="route('levels.show', review.level.id)">
                         <DifficultyFace v-bind="review.level" class="w-16"/>
                     </Link>
@@ -105,7 +122,7 @@ const forceRating = ref(false);
                         <Link :href="route('profiles.show', review.level.creator)" class="w-fit">{{ review.level.creator }}</Link>
                     </div>
                 </div>
-                <div v-else class="x items-center space-x-2 px-2">
+                <div v-else-if="!muted" class="x items-center space-x-2.5 px-1">
                     <Avatar v-if="review.author" width="w-10 shrink-0" :user="review.author"/>
                     <div class="y">
                         <div class="x items-center space-x-2" v-if="review.author">
@@ -116,7 +133,7 @@ const forceRating = ref(false);
                     </div>
                 </div>
                 <div class="flex flex-col @md:flex-row gap-2 items-center">
-                    <div v-if="!prefs.data.zen || forceRating" @mouseenter="hovering = true" @mouseleave="hovering = false" class="x space-x-2 items-stretch h-full text-sm text-ui-400">
+                    <div v-if="(!prefs.data.zen || forceRating) && !muted" @mouseenter="hovering = true" @mouseleave="hovering = false" class="x space-x-2 items-stretch h-full text-sm text-ui-400">
                         <span class="[text-orientation:mixed] [writing-mode:sideways-lr] text-center text-xs tracking-tighter" :class="{'invisible': !hovering}">AVERAGE</span>
                         <div v-for="(item, key) in list" class="y items-end justify-center bg-ui-950 rounded-md px-2 py-1 first-of-type:!ml-0.5">
                             <div class="x items-center">
@@ -138,9 +155,9 @@ const forceRating = ref(false);
                 </div>
                 <button v-if="long" @click="expanded = !expanded" class="py-1 z-20 bg-ui-600 px-2 rounded text-xs my-1 tracking-widest uppercase" :class="{'absolute bottom-1': !expanded}">read {{ expanded ? 'less' : 'more' }}...</button>
             </div>
-            <div class="z-10 y @sm:flex-row justify-between items-center w-full gap-2 mt-2">
+            <div class="z-10 y @sm:flex-row justify-between items-center w-full gap-2" :class="{'mt-2': !muted || !review.author}">
                 <div class="x space-x-2 items-center">
-                    <template v-if="review.level">
+                    <template v-if="review.level || muted">
                         <Avatar v-if="review.author" width="w-7" :user="review.author"/>
                         <div class="x items-center relative px-2 py-0.5 rounded-md bg-ui-950/50 backdrop-blur border border-ui-700/50">
                             <div class="x space-x-2 items-center">
@@ -152,60 +169,67 @@ const forceRating = ref(false);
                     <WeightBadge :weight="weight"/>
                 </div>
                 <div class="x gap-2 items-end">
-                    <div v-if="0" class="x space-x-2 items-center bg-ui-800 px-2 py-1 rounded-md">
-                        <span class="text-sm text-ui-500">Comments (0)</span>
-                        <Icon class="text-ui-600" name="chat-bubble-oval-left"/>
+                    <div @click="forceUnmute = !forceUnmute" v-if="isAuthenticated() && hasRelationship(3, review.author)" class="x items-center gap-1 text-ui-500 bg-ui-950/50 backdrop-blur border border-ui-700/50 px-2 py-1 rounded-lg cursor-pointer">
+                        <Icon v-if="forceUnmute" name="speaker-wave" scale="size-5"/>
+                        <Icon v-else name="speaker-x-mark" scale="size-5"/>
+                        <span class="text-xs">{{ forceUnmute ? 'Hide' : 'Show' }}</span>
                     </div>
-                    <div v-if="0" class="x space-x-2 items-center bg-ui-800 px-2 py-1 rounded-md">
-                        <Tooltip message="Like">
-                            <Icon class="text-green-500" name="heart"/>
-                        </Tooltip>
-                        <Tooltip message="Bookmark">
-                            <Icon class="text-ui-300" name="bookmark"/>
-                        </Tooltip>
-                    </div>
-                    <div @click="forceRating = !forceRating" v-if="prefs.data.zen" class="x items-center gap-1 text-ui-500 bg-ui-950/50 backdrop-blur border border-ui-700/50 px-2 py-1 rounded-lg cursor-pointer">
-                        <Icon v-if="forceRating" name="signal" scale="size-5"/>
-                        <Icon v-else name="signal-slash" scale="size-5"/>
-                        <span class="text-xs">Zen Mode</span>
-                    </div>
-                    <div class="x space-x-2 items-center bg-ui-950/50 backdrop-blur border border-ui-700/50 px-1.5 p-1 rounded-md">
-                        <Dropdown align="top" container-classes="mb-8">
-                            <template #trigger>
-                                <Icon name="ellipsis-horizontal"/>
-                            </template>
-                            <template #content>
-                                <Link class="block rounded-t px-2 py-1 hover:bg-ui-700" :href="route('reviews.show', review.id)">Permalink</Link>
-                                <Lightbox v-if="isAuthenticated()">
-                                    <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Report This</div>
-                                    <template #content>
-                                        <ReportModal :reportable_id="review.id" :reportable_type="42" @click.stop class="cursor-auto"/>
-                                    </template>
-                                </Lightbox>
-                                <Lightbox v-if="isUser(review.user_id)">
-                                    <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Edit Review</div>
-                                    <template #content>
-                                        <div @click.stop class="y items-center space-y-2 bg-ui-950 rounded-lg p-4 cursor-auto">
-                                            <h2 class="text-2xl font-bold w-full">Edit Review</h2>
-                                            <TipTap class="pane !p-0 border border-ui-700 grow" v-model="form.body"/>
-                                            <button @click="submit" :disabled="form.processing" :class="{'opacity-50': form.processing}" class="bg-blue-500 rounded-md px-2 py-1">{{ form.processing ? 'Processing...' : 'Submit Edit' }}</button>
-                                        </div>
-                                    </template>
-                                </Lightbox>
-                                <Lightbox v-if="isUser(review.user_id)">
-                                    <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Edit Rating</div>
-                                    <template #content>
-                                        <div @click.stop class="y items-center space-y-2 bg-ui-950 rounded-lg p-4 cursor-auto">
-                                            <h2 class="text-2xl font-bold w-full">Edit Rating</h2>
-                                            <RatingInput :form="form" :optionals="optionals"/>
-                                            <button @click="submit" :disabled="form.processing" :class="{'opacity-50': form.processing}" class="bg-blue-500 rounded-md px-2 py-1">{{ form.processing ? 'Processing...' : 'Submit Edit' }}</button>
-                                        </div>
-                                    </template>
-                                </Lightbox>
-                                <div v-if="isModerator() || isAdmin() || isUser(review.user_id)" @click="remove" class="text-red-500 hover:text-white hover:bg-red-500 last:rounded-b px-2 py-1">Delete</div>
-                            </template>
-                        </Dropdown>
-                    </div>
+                    <template v-if="!muted || !review.author">
+                        <div v-if="0" class="x space-x-2 items-center bg-ui-800 px-2 py-1 rounded-md">
+                            <span class="text-sm text-ui-500">Comments (0)</span>
+                            <Icon class="text-ui-600" name="chat-bubble-oval-left"/>
+                        </div>
+                        <div v-if="0" class="x space-x-2 items-center bg-ui-800 px-2 py-1 rounded-md">
+                            <Tooltip message="Like">
+                                <Icon class="text-green-500" name="heart"/>
+                            </Tooltip>
+                            <Tooltip message="Bookmark">
+                                <Icon class="text-ui-300" name="bookmark"/>
+                            </Tooltip>
+                        </div>
+                        <div @click="forceRating = !forceRating" v-if="prefs.data.zen" class="x items-center gap-1 text-ui-500 bg-ui-950/50 backdrop-blur border border-ui-700/50 px-2 py-1 rounded-lg cursor-pointer">
+                            <Icon v-if="forceRating" name="signal" scale="size-5"/>
+                            <Icon v-else name="signal-slash" scale="size-5"/>
+                            <span class="text-xs">Zen Mode</span>
+                        </div>
+                        <div class="x space-x-2 items-center bg-ui-950/50 backdrop-blur border border-ui-700/50 px-1.5 p-1 rounded-md">
+                            <Dropdown align="top" container-classes="mb-8">
+                                <template #trigger>
+                                    <Icon name="ellipsis-horizontal"/>
+                                </template>
+                                <template #content>
+                                    <Link class="block rounded-t px-2 py-1 hover:bg-ui-700" :href="route('reviews.show', review.id)">Permalink</Link>
+                                    <Lightbox v-if="isAuthenticated()">
+                                        <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Report This</div>
+                                        <template #content>
+                                            <ReportModal :reportable_id="review.id" :reportable_type="42" @click.stop class="cursor-auto"/>
+                                        </template>
+                                    </Lightbox>
+                                    <Lightbox v-if="isUser(review.user_id)">
+                                        <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Edit Review</div>
+                                        <template #content>
+                                            <div @click.stop class="y items-center space-y-2 bg-ui-950 rounded-lg p-4 cursor-auto">
+                                                <h2 class="text-2xl font-bold w-full">Edit Review</h2>
+                                                <TipTap class="pane !p-0 border border-ui-700 grow" v-model="form.body"/>
+                                                <button @click="submit" :disabled="form.processing" :class="{'opacity-50': form.processing}" class="bg-blue-500 rounded-md px-2 py-1">{{ form.processing ? 'Processing...' : 'Submit Edit' }}</button>
+                                            </div>
+                                        </template>
+                                    </Lightbox>
+                                    <Lightbox v-if="isUser(review.user_id)">
+                                        <div class="px-2 py-1 hover:bg-ui-700 last:rounded-b">Edit Rating</div>
+                                        <template #content>
+                                            <div @click.stop class="y items-center space-y-2 bg-ui-950 rounded-lg p-4 cursor-auto">
+                                                <h2 class="text-2xl font-bold w-full">Edit Rating</h2>
+                                                <RatingInput :form="form" :optionals="optionals"/>
+                                                <button @click="submit" :disabled="form.processing" :class="{'opacity-50': form.processing}" class="bg-blue-500 rounded-md px-2 py-1">{{ form.processing ? 'Processing...' : 'Submit Edit' }}</button>
+                                            </div>
+                                        </template>
+                                    </Lightbox>
+                                    <div v-if="isModerator() || isAdmin() || isUser(review.user_id)" @click="remove" class="text-red-500 hover:text-white hover:bg-red-500 last:rounded-b px-2 py-1">Delete</div>
+                                </template>
+                            </Dropdown>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>

@@ -14,13 +14,21 @@ class RelationshipController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'user_id' => ['required', Rule::exists('users', 'id'), Rule::notIn([$request->user()->id])],
+            'user_id' => [
+                'required',
+                // No tulpas, sorry
+                Rule::exists('users', 'id'),
+                // No selfcest, sorry
+                Rule::notIn([$request->user()->id]),
+            ],
+            'type' => ['required', Rule::in(RelationshipType::cases())],
+
         ]);
 
         Relationship::query()->upsert([
             'from_id' => $request->user()->id,
             'to_id' => $request->integer('user_id'),
-            'type' => RelationshipType::Block
+            'type' => $request->integer('type'),
         ], ['from_id', 'to_id', 'type'], ['from_id', 'to_id', 'type']);
 
         return back();
@@ -33,10 +41,18 @@ class RelationshipController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        if ($user->id === $request->user()->id) abort(403);
+        $request->validate([
+            'user_id' => [
+                'required',
+                Rule::exists('users', 'id'),
+                Rule::notIn([$request->user()->id]),
+            ],
+            'type' => ['required', Rule::in(RelationshipType::cases())],
+
+        ]);
 
         Relationship::query()
-            ->where('type', RelationshipType::Block)
+            ->where('type', $request->integer('type'))
             ->where('from_id', $request->user()->id)
             ->where('to_id', $user->id)
             ->delete();

@@ -92,7 +92,6 @@ class HandleInertiaRequests extends Middleware
                     'auth' => auth()->check(),
                     'flash' => $request->session()->get('flash', []),
                     'csrf' => csrf_token(),
-//                    'request_time' => microtime(true) - LARAVEL_START,
                     ...$firstLoad,
                 ];
             },
@@ -106,6 +105,11 @@ class HandleInertiaRequests extends Middleware
                     'two_factor_enabled' => !is_null($request->user()->two_factor_secret),
                     //'linked_accounts' => $request->user()->accounts,
                     'roles' => $request->user()->roles->pluck('name'),
+                    'relationships' => $request->user()->relationships()->get()->groupBy(function ($relationship) {
+                        return $relationship->pivot->type;
+                    })->map(function ($relationship) {
+                        return $relationship->keyBy('id');
+                    }),
                     'notifications' => (function () use ($request) {
                         $user = $request->user();
                         /**

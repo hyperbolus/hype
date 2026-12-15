@@ -50,7 +50,7 @@ const tabs = {
 </script>
 <template>
     <div class="y w-full items-center bg-center bg-cover" :style="`background-image: url('${profile.banner_url ?? soundparty}');`" style="box-shadow: rgba(0, 0, 0, 0.85) 0 -100px 55px -25px inset;">
-        <div class="x h-64 justify-center lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl w-full w-full bg-cover bg-center">
+        <div class="x h-64 justify-center lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl w-full bg-cover bg-center">
             <div class="y justify-between w-full lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl py-4 px-4">
                 <div class="x w-full gap-2 justify-end">
                     <Link v-if="isUser(profile.id)" :href="route('settings.profile')" class="bg-ui-900/50 p-2.5 rounded-full">
@@ -74,10 +74,12 @@ const tabs = {
                                             <ReportModal :reportable_id="profile.id" :reportable_type="1" @click.stop class="cursor-auto"/>
                                         </template>
                                     </Lightbox>
-                                    <div v-if="false" class="px-2 py-1 hover:bg-ui-800">Add Friend</div>
                                     <div v-if="isAdmin()" @click="impersonate(profile.id)" class="px-2 py-1 hover:bg-ui-800">Impersonate</div>
-                                    <div v-if="profile.blocked" @click="router.delete(route('relationships.destroy', profile.id))" class="px-2 py-1 hover:bg-ui-800">Unblock</div>
-                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id})" class="px-2 py-1 hover:bg-ui-800">Block</div>
+                                    <div class="border-t border-ui-700"></div>
+                                    <div v-if="$page.props.user.relationships[4]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 4})" class="px-2 py-1 hover:bg-ui-800">Unblock</div>
+                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 4})" class="px-2 py-1 hover:bg-ui-800">Block</div>
+                                    <div v-if="$page.props.user.relationships[3]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 4})" class="px-2 py-1 hover:bg-ui-800">Unmute</div>
+                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 3})" class="px-2 py-1 hover:bg-ui-800">Mute</div>
                                 </div>
                             </template>
                         </Dropdown>

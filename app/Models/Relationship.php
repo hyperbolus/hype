@@ -3,10 +3,21 @@
 namespace App\Models;
 
 use App\Enums\RelationshipType;
+use App\Models\System\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Relationship extends Model
 {
+    protected $casts = [
+        'type' => RelationshipType::class,
+    ];
+
+    protected array $mutual = [
+        RelationshipType::Enemy,
+        RelationshipType::Friend,
+    ];
+
     public static function exists(RelationshipType $type, int $from, int $to): bool
     {
         return Relationship::query()
@@ -14,5 +25,15 @@ class Relationship extends Model
             ->where('from_id', $from)
             ->where('to_id', $to)
             ->exists();
+    }
+
+    public function to(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'to_id', 'id');
+    }
+
+    public function from(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'from_id', 'id');
     }
 }
