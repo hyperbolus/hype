@@ -89,11 +89,11 @@ const prefs = getPrefs();
 const forceRating = ref(false);
 </script>
 <template>
-    <div class="y">
+    <div class="y @container">
         <span v-if="isUser(review.user_id) && review.author" class="ml-4 text-xs font-bold bg-amber-500 w-fit text-black px-1.5 rounded-t">Your {{ review.review ? 'Review' : 'Rating' }}</span>
         <div class="y items-center rounded-lg shadow bg-ui-900 p-2 relative z-0" :class="isUser(review.user_id) && review.author ? '-mt-0.5 border-2 border-amber-500' : ''">
             <div v-if="review.level" class="absolute inset-0 rounded-md bg-center bg-cover [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.4)_100%);]" :style="`background-image: url(${review.level.banner_url ?? 'https://levelthumbs.prevter.me/thumbnail/' + review.level.id + '/small'})`"></div>
-            <div class="z-10 flex flex-col md:flex-row gap-2 items-center w-full justify-between">
+            <div class="z-10 flex flex-col @md:flex-row gap-2 items-center w-full justify-between">
                 <div v-if="review.level" class="x items-center space-x-4">
                     <Link :href="route('levels.show', review.level.id)">
                         <DifficultyFace v-bind="review.level" class="w-16"/>
@@ -113,7 +113,7 @@ const forceRating = ref(false);
                         <Timestamp class="w-fit text-sm text-ui-500" position="right" :time="review.created_at"/>
                     </div>
                 </div>
-                <div class="flex flex-col md:flex-row gap-2 items-center">
+                <div class="flex flex-col @md:flex-row gap-2 items-center">
                     <div v-if="!prefs.data.zen || forceRating" @mouseenter="hovering = true" @mouseleave="hovering = false" class="x space-x-2 items-stretch h-full text-sm text-ui-400">
                         <span class="[text-orientation:mixed] [writing-mode:sideways-lr] text-center text-xs tracking-tighter" :class="{'invisible': !hovering}">AVERAGE</span>
                         <div v-for="(item, key) in list" class="y items-end justify-center bg-ui-950 rounded-md px-2 py-1 first-of-type:!ml-0.5">
@@ -128,11 +128,6 @@ const forceRating = ref(false);
                             <span class="text-xs">{{ item }}</span>
                         </div>
                     </div>
-                    <div @click="forceRating = !forceRating" v-if="prefs.data.zen" class="x items-center gap-2 text-ui-500 mx-4 bg-ui-950/50 backdrop-blur px-2 py-1 border border-ui-500/50 rounded-lg cursor-pointer">
-                        <Icon v-if="forceRating" name="signal"/>
-                        <Icon v-else name="signal-slash"/>
-                        <span>Zen Mode</span>
-                    </div>
                 </div>
             </div>
             <div v-if="review.review" class="y items-center mt-2 bg-ui-800/90 rounded-lg w-full relative px-2 py-1">
@@ -141,11 +136,11 @@ const forceRating = ref(false);
                 </div>
                 <button v-if="long" @click="expanded = !expanded" class="py-1 z-20 bg-ui-600 px-2 rounded text-xs my-1 tracking-widest uppercase" :class="{'absolute bottom-1': !expanded}">read {{ expanded ? 'less' : 'more' }}...</button>
             </div>
-            <div class="z-10 y sm:flex-row justify-between items-center w-full gap-2 mt-2">
+            <div class="z-10 y @sm:flex-row justify-between items-center w-full gap-2 mt-2">
                 <div class="x space-x-2 items-center">
                     <template v-if="review.level">
                         <Avatar v-if="review.author" width="w-7" :user="review.author"/>
-                        <div class="x items-center relative px-2 py-0.5 rounded-md bg-ui-800">
+                        <div class="x items-center relative px-2 py-0.5 rounded-md bg-ui-950/50 backdrop-blur border border-ui-700/50">
                             <div class="x space-x-2 items-center">
                                 <Username  v-if="review.author" :user="review.author"/>
                                 <Timestamp class="w-fit text-sm" :class="review.author ? 'text-ui-500' : 'text-ui-400'" :time="review.created_at"/>
@@ -167,7 +162,12 @@ const forceRating = ref(false);
                             <Icon class="text-ui-300" name="bookmark"/>
                         </Tooltip>
                     </div>
-                    <div class="x space-x-2 items-center bg-ui-800 px-1.5 p-1 rounded-md">
+                    <div @click="forceRating = !forceRating" v-if="prefs.data.zen" class="x items-center gap-1 text-ui-500 bg-ui-950/50 backdrop-blur border border-ui-700/50 px-2 py-1 rounded-lg cursor-pointer">
+                        <Icon v-if="forceRating" name="signal" scale="size-5"/>
+                        <Icon v-else name="signal-slash" scale="size-5"/>
+                        <span class="text-xs">Zen Mode</span>
+                    </div>
+                    <div class="x space-x-2 items-center bg-ui-950/50 backdrop-blur border border-ui-700/50 px-1.5 p-1 rounded-md">
                         <Dropdown align="top" container-classes="mb-8">
                             <template #trigger>
                                 <Icon name="ellipsis-horizontal"/>
