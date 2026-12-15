@@ -2,7 +2,7 @@
 import Dropdown from '@/Jetstream/Dropdown.vue'
 import {Link} from '@inertiajs/vue3'
 import route from 'ziggy-js'
-import {isAuthenticated} from '@/util.js'
+import {isAuthenticated, togglePrefs} from '@/util.js'
 import {ref} from "vue";
 import SearchBar from "@/Components/SearchBar.vue";
 import SiteLogo from "@/Components/SiteLogo.vue";
@@ -56,7 +56,8 @@ const navigation = useSettingsStore().settings['navigation'] ? useSettingsStore(
                     <span>Supporter</span>
                 </Link>
             </div>
-            <SearchBar class="mr-4"/>
+            <SearchBar class="mr-2"/>
+            <Icon @click="togglePrefs" name="wrench" class="mr-2 cursor-pointer"/>
             <div class="hidden md:block">
                 <ControlBar/>
             </div>
