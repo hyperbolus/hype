@@ -273,7 +273,7 @@ Route::inertia('/docs/terms', 'Docs/TermsOfService')->name('legal.terms');
 
 Route::get('/supporter', function () {
     return page('Supporter', [
-        'supporters' => \App\Models\System\User::query()->where('premium_expires_at', '<', now())->get(),
+        'supporters' => \App\Models\System\User::query()->where('premium_expires_at', '>', now())->get(),
     ])->meta('Supporters', 'Contribute to the website to support it\'s development');
 })->name('supporter');
 
