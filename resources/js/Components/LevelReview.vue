@@ -92,7 +92,9 @@ const forceRating = ref(false);
     <div class="y @container">
         <span v-if="isUser(review.user_id) && review.author" class="ml-4 text-xs font-bold bg-amber-500 w-fit text-black px-1.5 rounded-t">Your {{ review.review ? 'Review' : 'Rating' }}</span>
         <div class="y items-center rounded-lg shadow bg-ui-900 p-2 relative z-0" :class="isUser(review.user_id) && review.author ? '-mt-0.5 border-2 border-amber-500' : ''">
-            <div v-if="review.level" class="absolute inset-0 rounded-md bg-center bg-cover [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.4)_100%);]" :style="`background-image: url(${review.level.banner_url ?? 'https://levelthumbs.prevter.me/thumbnail/' + review.level.id + '/small'})`"></div>
+            <div v-if="review.level" class="absolute inset-0 rounded-md bg-center bg-cover [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.4)_100%);]">
+                <img class="absolute inset-0 w-full h-full object-cover" loading="lazy" alt="" :src="review.level.banner_url ?? 'https://levelthumbs.prevter.me/thumbnail/' + review.level.id + '/small'"/>
+            </div>
             <div class="z-10 flex flex-col @md:flex-row gap-2 items-center w-full justify-between">
                 <div v-if="review.level" class="x items-center space-x-4">
                     <Link :href="route('levels.show', review.level.id)">
