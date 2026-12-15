@@ -78,7 +78,7 @@ const tabs = {
                                     <div class="border-t border-ui-700"></div>
                                     <div v-if="$page.props.user.relationships[4]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 4})" class="px-2 py-1 hover:bg-ui-800">Unblock</div>
                                     <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 4})" class="px-2 py-1 hover:bg-ui-800">Block</div>
-                                    <div v-if="$page.props.user.relationships[3]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 4})" class="px-2 py-1 hover:bg-ui-800">Unmute</div>
+                                    <div v-if="$page.props.user.relationships[3]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 3})" class="px-2 py-1 hover:bg-ui-800">Unmute</div>
                                     <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 3})" class="px-2 py-1 hover:bg-ui-800">Mute</div>
                                 </div>
                             </template>
