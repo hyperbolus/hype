@@ -18,6 +18,10 @@ class Article extends Model
     use HasFactory;
     use Sluggable;
 
+    protected $casts = [
+        'published_at' => 'datetime',
+    ];
+
     protected $with = [
         'author'
     ];

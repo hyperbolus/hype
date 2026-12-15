@@ -33,7 +33,7 @@ const intl = new Intl.DateTimeFormat('en-US', { month: 'long' });
                             <summary>{{ i }}</summary>
                             <div class="y ml-4">
                                 <details v-for="(month, j) in year">
-                                    <summary>{{ intl.format(new Date(2000, j, 1)) }}</summary>
+                                    <summary>{{ intl.format(new Date(year|0, j+1, 1)) }}</summary>
                                     <div class="y ml-4 font-bold">
                                         <Link v-for="article in month" :href="route('articles.show', article.slug)">{{ article.title }}</Link>
                                     </div>
