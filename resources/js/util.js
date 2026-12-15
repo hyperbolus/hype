@@ -84,6 +84,7 @@ export const PREFS_DEFAULT = {
     data: {
         zen: false,
         rating_comparators: true,
+        extra_ratings: true,
     },
     dismissals: [],
 };

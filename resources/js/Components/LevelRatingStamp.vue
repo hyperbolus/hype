@@ -10,12 +10,6 @@ const props = defineProps({
 
 const hovered = ref(false);
 
-const list = {
-    'rating_overall': 'OVERALL',
-    'rating_gameplay': 'GAMEPLAY',
-    'rating_visuals': 'VISUALS',
-};
-
 const hasRating = ref(!!(props.level.reviews && props.level.reviews.length));
 const hasReview = ref(hasRating.value && (props.level?.reviews[0]?.review?.length ?? 0 > 0));
 
@@ -28,10 +22,26 @@ const reviewMessage = computed(() => {
 });
 
 const prefs = getPrefs();
+
+const displayList = computed(() => {
+    let list = {
+        'rating_overall': 'OVERALL',
+    };
+
+    if (prefs.value.data.extra_ratings) {
+        return {
+            ...list,
+            'rating_gameplay': 'GAMEPLAY',
+            'rating_visuals': 'VISUALS',
+        }
+    }
+
+    return list;
+});
 </script>
 <template>
     <div class="relative z-10 justify-center w-full sm:w-fit">
-        <div class="z-10 relative grid items-end gap-4 py-1.5 px-4 -[text-shadow:black_0_0_10px]" :class="prefs.data.zen ? 'pr-8' : 'grid-cols-4'">
+        <div class="z-10 relative grid items-end gap-4 py-1.5 px-4 -[text-shadow:black_0_0_10px]" :class="prefs.data.zen ? 'pr-8' : (prefs.data.extra_ratings ? 'grid-cols-4' : 'grid-cols-2')">
             <div class="x justify-center sm:justify-start">
                 <Tooltip @mouseenter="hovered = true" @mouseleave="hovered = false" class="group" position="top-right" :message="reviewMessage">
                     <div class="x items-center">
@@ -44,7 +54,7 @@ const prefs = getPrefs();
                 </Tooltip>
             </div>
             <template v-if="!prefs.data.zen">
-                <div v-for="(rating, key) in list" class="y items-center sm:items-start">
+                <div v-for="(rating, key) in displayList" class="y items-center sm:items-start">
                     <span class="text-xs uppercase">{{ rating }}</span>
                     <div class="text-lg font-bold" :class="{'text-green-500': hasRating && hovered}">
                         <span v-if="Math.round(level[key] * 10) === 67 && Math.random() > 0.67" class="sixseven">.</span>

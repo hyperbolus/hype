@@ -17,6 +17,11 @@ const data = ref({
         description: 'Shows icons (arrows, plus, equals) next to ratings which compare the rating to the level\'s average.',
         type: Boolean,
     },
+    'extra_ratings': {
+        name: 'Extra Ratings',
+        description: 'Displays visuals and gameplay ratings on level cards',
+        type: Boolean,
+    },
 });
 </script>
 <template>
