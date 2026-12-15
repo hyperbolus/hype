@@ -105,6 +105,17 @@ class FilterBuilder extends Builder implements Arrayable
         return $this;
     }
 
+    public function removeFilter(array|string $filter): FilterBuilder
+    {
+        if (is_string($filter)) $filter = [$filter];
+
+        foreach ($filter as $item) {
+            if (array_key_exists($item, $this->filters)) unset($this->filters[$item]);
+        }
+
+        return $this;
+    }
+
     public function getSortDir(): string
     {
         return $this->direction;

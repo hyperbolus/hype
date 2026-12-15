@@ -281,7 +281,17 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function blockedUsers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id');
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('type', RelationshipType::Block);
+    }
+
+    public function mutedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('type', RelationshipType::Mute);
+    }
+
+    public function followed(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('type', RelationshipType::Follow);
     }
 
     public function reputation(): HasMany

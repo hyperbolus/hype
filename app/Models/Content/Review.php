@@ -45,7 +45,7 @@ class Review extends Model
 
     public function getSortableFilters(): array
     {
-        return [
+        $out = [
             'ratings_only' => function (FilterBuilder $q) {
                 $q->whereIn('review', [null, '']);
             },
@@ -56,6 +56,14 @@ class Review extends Model
                 $q->whereNotNull('review')->whereNot('review', '')->whereRaw('LENGTH(review) > 500');
             },
         ];
+
+        if (auth()->check()) {
+            $out['following'] = function (FilterBuilder $q) {
+                $q->whereIn('user_id', auth()->user()->followed()->pluck('users.id'));
+            };
+        }
+
+        return $out;
     }
 
     /**

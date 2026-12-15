@@ -9,30 +9,40 @@ const props = defineProps({
     sent: Object
 });
 
-const relationships = {
-    '4': {
-        title: 'Blocked',
-        verb: 'Unblock',
+const relationships = [
+    {
+        title: 'Following',
+        verb: 'Unfollow',
+        type: '5',
     },
-    '3': {
+    {
         title: 'Muted',
         verb: 'Unmute',
-    }
-};
+        type: '3',
+    },
+    {
+        title: 'Blocked',
+        verb: 'Unblock',
+        type: '4',
+    },
+];
 </script>
 <template>
     <dashboard-layout>
-        <p class="pane">You can block/mute users by going to their profile and opening the menu in the top right. Blocked users will not be able to message you or post comments on your profile. Muted users will have their content minimized throughout the site.</p>
-        <div v-for="(relationship, type) in $page.props.user.relationships" class="y">
-            <h2 class="font-bold mx-2">{{ relationships[type].title }} Users</h2>
+        <p class="pane">You can block/mute/follow users by going to their profile and opening the menu in the top right.</p>
+        <p class="pane"><b>Followed</b> users will appear when sorting by 'Following' in review search.</p>
+        <p class="pane"><b>Blocked</b> users will not be able to message you or post comments on your profile.</p>
+        <p class="pane"><b>Muted</b> users will have their content minimized throughout the site.</p>
+        <div v-for="(relationship) in relationships" class="y">
+            <h2 class="font-bold mx-2">{{ relationship.title }} Users</h2>
             <div class="y space-y-2 bg-ui-900 p-2 rounded-lg">
-                <span v-if="relationship.length === 0" class="italic text-ui-500">You have no {{ relationships[type].title }} users</span>
-                <div class="x space-x-2 justify-between items-center p-2 bg-ui-800 rounded-md" v-for="user in relationship">
+                <span v-if="$page.props.user.relationships[relationship.type].length === 0" class="italic text-ui-500">You have no {{ relationship.title }} users</span>
+                <div class="x space-x-2 justify-between items-center p-2 bg-ui-800 rounded-md" v-for="user in $page.props.user.relationships[relationship.type]">
                     <div class="x space-x-2 items-center">
                         <Avatar :user="user"/>
                         <Username :card="false" :user="user"/>
                     </div>
-                    <div @click="router.delete(route('relationships.destroy', user.id), {type})" class="px-2 py-1 bg-ui-900 rounded cursor-pointer">{{ relationships[type].verb }}</div>
+                    <div @click="router.delete(route('relationships.destroy', user.id), {type: relationship.type})" class="px-2 py-1 bg-ui-900 rounded cursor-pointer">{{ relationship.verb }}</div>
                 </div>
             </div>
         </div>

@@ -66,12 +66,13 @@ class UserController extends Controller
             'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'reviews' => sorting($reviews)->latest()
                 ->filters()
+                ->removeFilter('following')
                 ->with('level')
                 ->append($ranges)
                 ->paginatorOptions(10, 1, 30)
                 ->paginate(),
             'curve' => Review::curve($user),
-            'sorting' => sorting(Review::class)->filters()->append($ranges)
+            'sorting' => sorting(Review::class)->filters()->removeFilter('following')->append($ranges)
         ])->meta('Reviews', $user->name . '\'s Level Reviews')
             ->breadcrumbs([
                 crumb('Users', route('users.index')),
