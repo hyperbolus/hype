@@ -49,6 +49,12 @@
 
     <script>
         window.as_loaded = null;
+
+        const d = document, de = d.documentElement;
+
+        window.addEventListener('scroll', () => {
+            d.body.style.background = `rgb(var(--color-ui-${de.scrollTop + de.clientHeight / 2 < de.scrollHeight / 2 ? '900' : '950'}))`;
+        }, { passive: true });
     </script>
 
     @if(config('hyperbolus.adsense_client') && !premium_request())
