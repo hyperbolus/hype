@@ -1,5 +1,4 @@
 <script setup>
-import {defineModel} from "vue";
 import Icon from "@/Components/Icon.vue";
 
 const props = defineProps({
@@ -19,7 +18,7 @@ const toggle = () => {
 
 </script>
 <template>
-    <div class="relative" :class="disabled ? 'opacity-50' : 'cursor-pointer'" @click="toggle">
+    <div class="relative w-fit" :class="disabled ? 'opacity-50' : 'cursor-pointer'" @click="toggle">
       <label>
         <input type="checkbox" class="sr-only" v-model="model">
       </label>
