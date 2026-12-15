@@ -85,10 +85,10 @@ const results = computed(() => {
 </script>
 <template>
     <div id="globalSearchBar">
-        <div @click="open = !open; nextTick(() => searchInput.focus())">
+        <div @click="open = !open; nextTick(() => searchInput.focus())" class="cursor-pointer">
             <Icon scale="size-5" size="20" name="magnifying-glass"/>
         </div>
-        <div v-show="open" @click="open = false" class="x items-center justify-end px-4 md:hidden absolute right-0 top-0 bg-ui-900 h-16 w-1/3">
+        <div v-show="open" @click="open = false" class="x items-center justify-end px-4 cursor-pointer md:hidden absolute right-0 top-0 bg-ui-900 h-16 w-1/3">
             <Icon scale="size-6" size="20" name="x-mark"/>
         </div>
         <div v-show="open" @click="open = false" class="y cursor-pointer items-center bg-ui-950 md:bg-black/50 absolute inset-0 mt-[4.5rem] md:mt-[4.5rem] md:p-2 z-30">
