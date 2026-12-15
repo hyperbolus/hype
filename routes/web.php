@@ -22,6 +22,7 @@ use App\Http\Controllers\Dashboards\Moderation\ModerationIPController;
 use App\Http\Controllers\Dashboards\Moderation\ModerationReportController;
 use App\Http\Controllers\Dashboards\User\DashboardConnectionsController;
 use App\Http\Controllers\Dashboards\User\DashboardController;
+use App\Http\Controllers\Dashboards\User\DashboardDataController;
 use App\Http\Controllers\Dashboards\User\DashboardRelationshipController;
 use App\Http\Controllers\Dashboards\User\ProfileImageController;
 use App\Http\Controllers\Dashboards\User\ProfileInformationController;
@@ -111,6 +112,9 @@ Route::group(['prefix' => '/settings', 'middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'home'])->name('settings.home');
     Route::post('/', DashboardController::class)->name('settings.update');
     Route::get('/account', [DashboardController::class, 'account'])->name('settings.account');
+
+    Route::get('/data', [DashboardDataController::class, 'show'])->name('settings.data');
+    Route::get('/data/export', [DashboardDataController::class, 'export'])->name('settings.data.export')->middleware(['auth', 'verified', 'throttle:2,1']);
 
     Route::get('/relationships', [DashboardRelationshipController::class, 'show'])->name('settings.relationships')->middleware(['verified']);
 

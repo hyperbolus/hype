@@ -23,17 +23,23 @@ class UserDashboard extends Dashboard
             'description' => 'Manage your user relationships',
             'icon' => 'users'
         ],
-        'settings.account' => [
-            'title' => 'Account',
-            'component' => 'Dashboards/User/Account',
-            'description' => 'Manage your account settings',
-            'icon' => 'cog'
-        ],
         'settings.connections' => [
             'title' => 'Connections',
             'component' => 'Dashboards/User/Connections',
             'description' => 'Manage your connected accounts',
             'icon' => 'link'
+        ],
+        'settings.data' => [
+            'title' => 'Your Data',
+            'component' => 'Dashboards/User/Data',
+            'description' => 'Manage your account data',
+            'icon' => 'briefcase'
+        ],
+        'settings.account' => [
+            'title' => 'Account',
+            'component' => 'Dashboards/User/Account',
+            'description' => 'Manage your account settings',
+            'icon' => 'cog'
         ],
     ];
 
