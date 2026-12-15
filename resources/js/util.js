@@ -83,6 +83,7 @@ export const PREFS_DEFAULT = {
     open: false,
     data: {
         zen: false,
+        zen_reputation: false,
         rating_comparators: true,
         extra_ratings: true,
     },

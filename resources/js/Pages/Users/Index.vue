@@ -6,11 +6,14 @@ import Icon from "@/Components/Icon.vue";
 import Tooltip from "@/Components/Tooltip.vue";
 import QueryResults from "@/Components/QueryResults.vue";
 import route from "ziggy-js";
+import {getPrefs} from "@/util.js";
 
 const props = defineProps({
     users: Object,
     sorting: Object
-})
+});
+
+const prefs = getPrefs();
 </script>
 <template>
     <app-layout>
@@ -27,7 +30,7 @@ const props = defineProps({
                                     <span class="text-sm">{{ item.reviews_count }}</span>
                                 </div>
                             </Tooltip>
-                            <Tooltip message="Reputation" container-class="x items-center space-x-1">
+                            <Tooltip v-if="!prefs.data.zen_reputation" message="Reputation" container-class="x items-center space-x-1">
                                 <div class="x items-center space-x-1">
                                     <Icon name="scale"/>
                                     <span class="text-sm">{{ item.reputation }}</span>

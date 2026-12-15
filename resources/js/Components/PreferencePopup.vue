@@ -8,8 +8,13 @@ const prefs = getPrefs();
 
 const data = ref({
     'zen': {
-        name: 'Zen Mode',
+        name: 'Zen Mode: Ratings',
         description: 'Hides all ratings and scores site-wide.',
+        type: Boolean,
+    },
+    'zen_reputation': {
+        name: 'Zen Mode: Reputation',
+        description: 'Hides user reputation',
         type: Boolean,
     },
     'rating_comparators': {

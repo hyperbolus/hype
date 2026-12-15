@@ -9,7 +9,7 @@ import {computed, onBeforeMount, onUpdated, ref} from "vue";
 import prettyBytes from "pretty-bytes";
 import Lightbox from "@/Components/Lightbox.vue";
 import ReportModal from "@/Components/ReportModal.vue";
-import {hasRelationship, isAuthenticated, isGuest, readonly} from "@/util.js";
+import {getPrefs, hasRelationship, isAuthenticated, isGuest, readonly} from "@/util.js";
 import Tooltip from "@/Components/Tooltip.vue";
 import UserTitle from "@/Components/UserTitle.vue";
 import {isAdmin, isUser} from "../util";
@@ -74,6 +74,8 @@ onBeforeMount(() => {
     }
 });
 
+const prefs = getPrefs();
+
 const forceUnmute = ref(false);
 
 const muted = computed(() => {
@@ -105,7 +107,7 @@ const muted = computed(() => {
                             <UserTitle class="text-sm" :class="{'glass px-2 py-0.5 backdrop-blur-sm': user.postbit_url}" :user="user"/>
                         </div>
                         <div class="pane !px-3 space-y-1 w-full h-fit text-xs backdrop-blur-sm">
-                            <div class="flex justify-between">
+                            <div v-if="!prefs.data.zen_reputation" class="flex justify-between">
                                 <span>Reputation:</span>
                                 <Link :href="route('reputation.show', user.id)" :class="repColor(user.reputation)">{{ user.reputation }}</Link>
                             </div>

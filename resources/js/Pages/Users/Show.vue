@@ -5,8 +5,9 @@ import route from 'ziggy-js'
 import ProfileComments from "@/Pages/Users/Partials/ProfileComments.vue";
 import Header from "@/Pages/Users/Partials/Header.vue";
 import RatingsCurve from "@/Components/RatingsCurve.vue";
-import {capitalize, isSameDay, writtenNumber, yearsSince} from "@/util.js";
+import {capitalize, getPrefs, isSameDay, writtenNumber, yearsSince} from "@/util.js";
 import TipTap from "@/Components/TipTap.vue";
+import {computed} from "vue";
 
 const props = defineProps({
     profile: Object,
@@ -17,20 +18,28 @@ const props = defineProps({
 
 const profileAge = yearsSince(props.profile.created_at);
 
-const info = {
-    reputation: {
-        url: route('reputation.show', props.profile.id)
-    },
-    credits: {},
-    names_count: {
-        name: 'Username Changes',
-        url: route('names.show', props.profile.id)
-    },
-    created_at: {
-        name: 'Member Since',
-        value: new Date(props.profile.created_at).toLocaleDateString()
-    }
-};
+const prefs = getPrefs();
+
+const info = computed(() => {
+    let out = {
+        reputation: {
+            url: route('reputation.show', props.profile.id)
+        },
+        credits: {},
+        names_count: {
+            name: 'Username Changes',
+            url: route('names.show', props.profile.id)
+        },
+        created_at: {
+            name: 'Member Since',
+            value: new Date(props.profile.created_at).toLocaleDateString()
+        }
+    };
+
+    if (prefs.value.data.zen_reputation) delete out['reputation'];
+
+    return out;
+})
 
 const serviceColor = [
     'text-white',
