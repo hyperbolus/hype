@@ -33,7 +33,7 @@ const toggleDeprecated = () => {
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-2xl capitalize">Levels Tagged <span class="pane !px-2 !py-0.5 ">{{ tag.name }}</span></h2>
                 <div class="flex gap-2">
-                    <Link v-if="hasRole('wiki_contributor')" :href="wiki('Tag:' + tag.id) + '?action=edit'" class="px-2 py-1 rounded-lg bg-blue-500 text-white font-bold">Create Wiki Page</Link>
+                    <Link v-if="hasRole('wiki_contributor') && article" :href="wiki('Tag:' + tag.id) + '?action=edit'" class="px-2 py-1 rounded-lg bg-blue-500 text-white font-bold">Create Wiki Page</Link>
                     <button v-if="hasRole('wiki_contributor')" @click="toggleDeprecated" class="px-2 py-1 rounded-lg bg-amber-500 text-white font-bold">Toggle Deprecated</button>
                 </div>
             </div>
