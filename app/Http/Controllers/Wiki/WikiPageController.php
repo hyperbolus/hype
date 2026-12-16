@@ -61,6 +61,7 @@ class WikiPageController extends Controller
         $revision = null;
         $revisions = null;
         $page = null;
+        $model = null;
         $action = $request->string('action', 'read')->toString();
 
         [
@@ -96,6 +97,7 @@ class WikiPageController extends Controller
                 } else {
                     // If viewing or editing grab the latest revision.
                     // If specified, grab an old revision
+                    // TODO: Should the rest of this be in Wiki::getpage()?
                     $q = !$request->has('revision') ? $page->revision() : ModelRevision::query()
                         ->where('model_type', 70)
                         ->where('model_id', $page->id)
@@ -106,6 +108,12 @@ class WikiPageController extends Controller
                     if ($action === 'read') $revision = Quicksilver::prepareWikiContent($revision, $namespace);
 
                 }
+            }
+
+            if (array_key_exists(Wiki::$namespaces[$namespace], Wiki::$dbNamespaces)) {
+                $model = Wiki::$dbNamespaces[Wiki::$namespaces[$namespace]]::query()->find($title);
+
+                if ($namespace === 'Tag') $title = $model->name;
             }
         }
 
@@ -121,6 +129,8 @@ class WikiPageController extends Controller
             'namespace' => $namespace,
 
             'action' => $action,
+
+            'model' => $model,
             // TODO@wiki: editing does not proccess so we dont get a blurb. have another description ready
         ])->meta($title, $revision?->__meta_blurb ?? 'This page has no content')
             ->breadcrumbs([crumb('Wiki', route($routePrefix . 'wiki'), !Hype::isSubsite())]);

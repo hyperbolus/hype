@@ -20,6 +20,7 @@ const props = defineProps({
     outdated: Boolean,
     permalink: Boolean,
     action: String,
+    model: String,
     language: String,
     edited_at: [Number, String],
 });
@@ -110,6 +111,7 @@ onBeforeMount(() => {
                             <span class="text-xl font-bold uppercase rounded px-2 py-0.5 bg-amber-500 text-white" v-if="permalink">Revision</span>
                             <span class="text-xl font-bold uppercase rounded px-2 py-0.5 bg-ui-800" v-if="namespace !== 'Article'">{{ namespace }}</span>
                             <h1 class="text-3xl font-serif">{{ title ?? $page.props?.__meta_title }}</h1>
+                            <span v-if="model" class="text-ui-500 font-serif pl-1"><sup class="select-none pr-0.5">No.</sup>{{ model.id }}</span>
                         </div>
                         <slot/>
                     </article>

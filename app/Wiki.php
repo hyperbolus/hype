@@ -2,6 +2,9 @@
 
 namespace App;
 
+use App\Models\Content\Tag;
+use App\Models\Game\Level;
+use App\Models\Game\Profile;
 use App\Models\ModelRevision;
 use App\Models\RevisionText;
 use App\Models\System\User;
@@ -34,6 +37,12 @@ class Wiki
         'Level' => 20,
         'Profile' => 21,
         'Tag' => 22,
+    ];
+
+    public static array $dbNamespaces = [
+        20 => Level::class,
+        21 => Profile::class,
+        22 => Tag::class,
     ];
 
     public static string $defaultNamespace = 'Article';
@@ -180,6 +189,7 @@ class Wiki
         // We do not redirect, just silently set variable
         if (!$ns) $ns = Wiki::$defaultNamespace;
 
+        // TODO: what if a page has a name that conflicts with a real namespace? "Tag: You're It!"
         // path: /wiki/Re:Zero or /wiki/en/Re:Zero
         // expected: lang = null, ns = null, page = Re:Zero
         // actual: lang = null, ns = Re, page = Zero
@@ -246,6 +256,7 @@ class Wiki
             'lang' => $lang,
             'namespace' => $ns,
             'title' => $title,
+            'model_id' => Str::before($title, '/'),
             'redirect' => $redirect,
         ];
     }

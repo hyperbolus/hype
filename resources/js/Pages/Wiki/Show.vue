@@ -22,7 +22,9 @@ const props = defineProps({
     namespace: String,
     path: String,
 
-    action: String
+    action: String,
+
+    model: String,
 })
 
 const EMPTY = ['Module', 'Template'].includes(props.namespace) ? '' : '<p></p>';
@@ -76,7 +78,7 @@ const codeLang = computed(() => {
 })
 </script>
 <template>
-    <WikiLayout :edited_at="revision?.created_at" :language="language" :namespace="namespace" :title="title" :action="action" :outdated="outdated" :permalink="permalink">
+    <WikiLayout :edited_at="revision?.created_at" :language="language" :namespace="namespace" :model="model" :title="title" :action="action" :outdated="outdated" :permalink="permalink">
         <template #toc>
             <div v-if="tiptapEditor" class="links">
                 <div v-for="heading in tiptapEditor.toc" class="mb-1.5">
