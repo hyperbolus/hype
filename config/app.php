@@ -68,6 +68,7 @@ return [
         'wiki' => env('WIKI_URL'),
         'gdps' => env('GDPS_URL'),
         'profile' => env('PROFILE_URL'),
+        'level' => env('LEVEL_URL'),
     ],
 
     /*

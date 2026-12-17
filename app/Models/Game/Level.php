@@ -2,6 +2,7 @@
 
 namespace App\Models\Game;
 
+use App\Enums\LevelDifficulty;
 use App\Enums\LevelLength;
 use App\FilterBuilder;
 use App\Models\Content\Review;
@@ -33,6 +34,7 @@ class Level extends Model
 
     protected $casts = [
         'last_fetched_at' => 'datetime',
+        'difficulty' => LevelDifficulty::class,
     ];
 
     public function getSortableAttributes(): array
