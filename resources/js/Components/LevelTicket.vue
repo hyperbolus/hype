@@ -84,7 +84,7 @@ const {submit} = usePlaylistManager();
                     </Tooltip>
                     <div class="y">
                         <component :is="clickable ? Link : 'div'" :href="route('levels.show', level.id)" class="x z-10 pt-2 items-center w-fit">
-                            <Tooltip v-if="level.length === -1" message="Platformer Level">
+                            <Tooltip v-if="level.length === 5" message="Platformer Level">
                                 <Icon name="moon" scale="size-4" class="mr-1 text-ui-500"/>
                             </Tooltip>
                             <Tooltip v-else message="Classic Level">

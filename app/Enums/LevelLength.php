@@ -4,7 +4,7 @@ namespace App\Enums;
 
 enum LevelLength: int
 {
-    case Platformer = -1;
+    case Platformer = 5;
     case Tiny = 0;
     case Short = 1;
     case Medium = 2;

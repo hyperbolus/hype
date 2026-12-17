@@ -2,6 +2,7 @@
 
 namespace App\Models\Game;
 
+use App\Enums\LevelLength;
 use App\FilterBuilder;
 use App\Models\Content\Review;
 use App\Models\Content\Tag;
@@ -54,10 +55,10 @@ class Level extends Model
                 $q->whereHas('replays')->whereDoesntHave('approvedReplays');
             },
             'only_platformers' => function (FilterBuilder $q) {
-                $q->where('length', '-1');
+                $q->where('length', LevelLength::Platformer);
             },
             'only_classic' => function (FilterBuilder $q) {
-                $q->whereNot('length', '-1');
+                $q->whereNot('length', LevelLength::Platformer);
             }
         ];
 
