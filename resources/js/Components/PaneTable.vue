@@ -9,6 +9,11 @@ defineProps({
     data: Object,
     links: Object,
     copyables: Object,
+    title: String,
+    paneClasses: {
+        type: [String, Array],
+        default: ['y', 'space-y-2', 'pane'],
+    }
 });
 
 // Since this is a shared instance, if there are multiple copyable data values
@@ -17,7 +22,8 @@ defineProps({
 const { copied, copy } = useClipboard({legacy: true})
 </script>
 <template>
-    <div class="y space-y-2 pane">
+    <div :class="paneClasses">
+        <h2 v-if="title" class="text-lg font-bold">{{ title }}</h2>
         <div v-for="(value, key) in data" class="x justify-between items-center">
             <span class="capitalize">{{ key }}</span>
             <div class="x space-x-1 items-center text-right">
