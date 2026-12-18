@@ -65,7 +65,7 @@ const { height } = useElementSize(body);
 watch(height, () => {
     if (props.expanded && expanded.value) return;
     long.value = height.value !== body.value.$el.parentElement.clientHeight;
-    if (long.value) expanded.value = true;
+    if (long.value && props.expanded) expanded.value = true;
 });
 
 const form = useForm({
