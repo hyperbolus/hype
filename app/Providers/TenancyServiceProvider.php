@@ -110,7 +110,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         $this->makeTenancyMiddlewareHighestPriority();
 
-        DomainTenantResolver::$shouldCache = false;
+        DomainTenantResolver::$shouldCache = true;
     }
 
     protected function bootEvents()
