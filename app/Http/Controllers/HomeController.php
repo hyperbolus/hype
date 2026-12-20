@@ -90,7 +90,7 @@ class HomeController extends Controller
             'recent_reviews' => Review::query()
                 ->latest()
                 ->with(['author', 'level'])
-                ->whereNot('review', '')
+                ->whereRaw('LENGTH(review) > 500')
                 ->limit(5)
                 ->get(),
             'recent_videos' => Video::query()
