@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\System;
 
+use App\Enums\RelationshipType;
 use App\Http\Controllers\Controller;
 use App\Models\Content\Playlist;
 use App\Models\Content\Post;
@@ -24,11 +25,61 @@ class UserController extends Controller
         ])->meta('Member List', 'Browse the list of registered Hyperbolus users');
     }
 
+    public function relationships(User $user, string $type): Responsable
+    {
+        $q = match ($type) {
+            'friends' => $user->friends(),
+            'enemies' => $user->enemies(),
+            'followers' => $user->followers(),
+            'following' => $user->following(),
+            default => null,
+        };
+
+        if (!$q) abort(404);
+
+        $visibility = $user->getAttribute($type . '_visibility');
+
+        if (!(auth()->check() && auth()->user()->id === $user->id)) {
+            if ($visibility === 0 || $visibility === 3) {
+                abort(403);
+            } else if ($user->getAttribute($type . '_visibility') === 2) {
+                if (!(auth()->check() && $user->hasRelationshipTo(auth()->user(), RelationshipType::Friend))) abort(403);
+            }
+        }
+
+        return page('Users/Sections/Relationships', [
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
+            'users' => sorting($q->getQuery())
+                ->paginatorOptions(18, 1, 18 * 2)
+                ->paginate(),
+            'sorting' => sorting($q->getQuery()),
+            'type' => $type,
+        ])->meta($user->name, 'View user relationships')
+            ->breadcrumbs([
+                crumb('Users', route('users.index'))
+            ]);
+    }
+
     public function show(User $user): Responsable
     {
+        $relationshipCounts = [];
+
+        if (auth()->check() && $user->id === auth()->user()->id) {
+            $relationshipCounts = $user->controlledRelationships;
+        } else {
+            foreach ($user->controlledRelationships as $type) {
+                $visibility = $user->getAttribute($type . '_visibility');
+                if ($visibility === 1 || $visibility === 3 || $visibility === null) $relationshipCounts[] = $type;
+                if ($visibility === 2) {
+                    if (!auth()->check()) continue;
+                    if ($user->hasRelationshipTo(auth()->user(), RelationshipType::Friend)) $relationshipCounts[] = $type;
+                }
+            }
+        }
+
         // TODO: appends
         return page('Users/Show', [
-            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
+            'profile' => $user->withRelationships()->loadCount([...$relationshipCounts, 'threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
             'comments' => $user->comments()->latest()->paginate(10, ['*'], 'comments'),
             'curve' => Review::curve($user)
         ])->meta($user->name, $user->bio ?? 'This user has no bio.')

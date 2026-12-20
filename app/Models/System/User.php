@@ -65,6 +65,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
         'signature',
         'signature_visibility',
+
+        'friends_visibility',
+        'enemies_visibility',
+        'followers_visibility',
+        'following_visibility',
     ];
 
     /**
@@ -100,8 +105,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
         'location_visibility' => 'integer',
         'birthday_visibility' => 'integer',
-        'pronoun_visibility' => 'integer',
+        'pronouns_visibility' => 'integer',
         'weight_visibility' => 'integer',
+
+        'friends_visibility' => 'integer',
+        'enemies_visibility' => 'integer',
+        'followers_visibility' => 'integer',
+        'following_visibility' => 'integer',
 
         'cosmetics' => 'array',
     ];
@@ -114,6 +124,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'birthday' => 'birthday_visibility',
         'pronouns' => 'pronouns_visibility',
         'weight' => 'weight_visibility',
+    ];
+
+    public array $controlledRelationships = [
+        'friends', 'enemies', 'followers', 'following'
     ];
 
     protected static function booted(): void
@@ -303,29 +317,64 @@ class User extends Authenticatable implements MustVerifyEmail
     // </editor-fold>
 
     // <editor-fold desc="Relationships">
+    public function friends(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivot('relationships.type', RelationshipType::Friend)
+            ->wherePivot('relationships.accepted', true);
+    }
+
+    public function enemies(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivot('relationships.type', RelationshipType::Enemy)
+            ->wherePivot('relationships.accepted', true);
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'to_id', 'from_id')
+            ->wherePivot('relationships.type', RelationshipType::Follow);
+    }
+
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivot('relationships.type', RelationshipType::Follow);
+    }
+
     public function acceptedRelationships(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('relationships.accepted', true)->withPivot(['id', 'type', 'category', 'accepted']);
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivot('relationships.accepted', true)
+            ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
     public function unilateralRelationships(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivotNotIn('relationships.type', Relationship::$mutual)->withPivot(['id', 'type', 'category', 'accepted']);
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivotNotIn('relationships.type', Relationship::$mutual)
+            ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
     public function sentRelationships(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('relationships.accepted', null)->withPivot(['id', 'type', 'category', 'accepted']);
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->wherePivot('relationships.accepted', null)
+            ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
     public function receivedRelationships(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'to_id', 'from_id')->wherePivot('relationships.accepted', null)->withPivot(['id', 'type', 'category', 'accepted']);
+        return $this->belongsToMany(User::class, 'relationships', 'to_id', 'from_id')
+            ->wherePivot('relationships.accepted', null)
+            ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
     public function relationships(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->withPivot(['id', 'type', 'category', 'accepted']);
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
+            ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
     public function linkedAccounts(): HasMany

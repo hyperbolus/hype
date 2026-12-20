@@ -49,6 +49,11 @@ const profileForm = useForm({
 
     signature: profile.value.signature ?? '',
     signature_visibility: profile.value.signature_visibility,
+
+    friends_visibility: profile.value.friends_visibility ?? 1,
+    enemies_visibility: profile.value.enemies_visibility ?? 1,
+    following_visibility: profile.value.following_visibility ?? 1,
+    followers_visibility: profile.value.followers_visibility ?? 1,
 });
 
 const imageForm = useForm({
@@ -98,6 +103,18 @@ const fields = {
         type: 'area',
         placeholder: 'Sincerely, Summer Glau',
         max: 200,
+    },
+    friends_visibility: {
+        type: 'visibility',
+    },
+    enemies_visibility: {
+        type: 'visibility',
+    },
+    following_visibility: {
+        type: 'visibility',
+    },
+    followers_visibility: {
+        type: 'visibility',
     },
 };
 
@@ -488,6 +505,7 @@ const cosm = computed(() => {
                     </select>
                 </div>
             </div>
+            {{profile}}
             <div v-for="(field, key) in fields" class="flex flex-col md:flex-row space-y-1 md:space-y-0 md:space-x-2 mt-2">
                 <div class="y w-full" :class="{'md:w-1/2': field.visibility}">
                     <div class="x justify-between mt-2 text-sm px-2">
@@ -503,6 +521,12 @@ const cosm = computed(() => {
                         <input v-if="field.type === 'date'" v-model="profileForm[key]" type="date" class="px-2 py-1 bg-ui-800 rounded-lg border-none w-full"/>
                         <Textbox v-if="field.type === 'area'" v-model="profileForm[key]" :max="field.max" :placeholder="field.placeholder ?? capitalize(key)"/>
                         <TipTap v-if="field.type === 'rich'" v-model="profileForm[key]" :max="field.max" class="border border-ui-700 rounded-lg"/>
+                        <select v-if="field.type === 'visibility'" v-model="profileForm[key]" class="px-2 py-1 border-0 rounded-lg bg-ui-800 w-full">
+                            <option :value="0">Just Me</option>
+                            <option :value="2">Friends Only</option>
+                            <option :value="3">Everyone (Count Only)</option>
+                            <option :value="1">Everyone</option>
+                        </select>
                     </div>
                 </div>
                 <div v-if="field.visibility" class="md:w-1/2">

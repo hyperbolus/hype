@@ -1,6 +1,5 @@
 <script setup>
 import AppLayout from '@/Layouts/Dash.vue'
-import {Link} from '@inertiajs/vue3';
 import route from 'ziggy-js'
 import ProfileComments from "@/Pages/Users/Partials/ProfileComments.vue";
 import Header from "@/Pages/Users/Partials/Header.vue";
@@ -8,6 +7,7 @@ import RatingsCurve from "@/Components/RatingsCurve.vue";
 import {capitalize, getPrefs, isSameDay, writtenNumber, yearsSince} from "@/util.js";
 import TipTap from "@/Components/TipTap.vue";
 import {computed} from "vue";
+import PaneTable from "@/Components/PaneTable.vue";
 
 const props = defineProps({
     profile: Object,
@@ -20,27 +20,6 @@ const profileAge = yearsSince(props.profile.created_at);
 
 const prefs = getPrefs();
 
-const info = computed(() => {
-    let out = {
-        reputation: {
-            url: route('reputation.show', props.profile.id)
-        },
-        credits: {},
-        names_count: {
-            name: 'Username Changes',
-            url: route('names.show', props.profile.id)
-        },
-        created_at: {
-            name: 'Member Since',
-            value: new Date(props.profile.created_at).toLocaleDateString()
-        }
-    };
-
-    if (prefs.value.data.zen_reputation) delete out['reputation'];
-
-    return out;
-})
-
 const serviceColor = [
     'text-white',
     'text-cyan-300',
@@ -52,27 +31,58 @@ const serviceColor = [
     'text-orange-500',
     'text-indigo-500'
 ][profileAge - 1];
+
+const infoData = computed(() => {
+    let out = {
+        reputation: props.profile.reputation,
+        credits: props.profile.credits,
+        'Name Changes': props.profile.names_count,
+        'Member Since': new Date(props.profile.created_at).toLocaleDateString(),
+    };
+
+    if (prefs.value.data.zen_reputation) delete out['reputation'];
+    if (props.profile.birthday) out['birthday'] = `${new Date(props.profile.birthday).toLocaleDateString()} (${yearsSince(props.profile.birthday)}yo)`;
+
+    return out;
+});
+
+const infoLinks = {
+    reputation: route('reputation.show', props.profile.id),
+    'Name Changes': route('names.show', props.profile.id),
+};
+
+const relationshipData = computed(() => {
+    let out = {
+        followers: props.profile.followers_count,
+        following: props.profile.following_count,
+        friends: props.profile.friends_count,
+        enemies: props.profile.enemies_count
+    };
+
+    if (!props.profile.hasOwnProperty('followers_count')) delete out['followers'];
+    if (!props.profile.hasOwnProperty('followers_count')) delete out['following'];
+    if (!props.profile.hasOwnProperty('friends_count')) delete out['friends'];
+    if (!props.profile.hasOwnProperty('enemies_count')) delete out['enemies'];
+
+    return out;
+});
+
+const relationshipLinks = {
+    followers: route('users.relationships', {user: props.profile.id, relationship: 'followers'}),
+    following: route('users.relationships', {user: props.profile.id, relationship: 'following'}),
+    friends: route('users.relationships', {user: props.profile.id, relationship: 'friends'}),
+    enemies: route('users.relationships', {user: props.profile.id, relationship: 'enemies'}),
+};
 </script>
 <template>
     <app-layout :fullwidth="true" title="Profile" :decorations="false">
         <Header :profile="profile" :reviews="reviews"/>
         <div class="y md:flex-row lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl w-full space-y-4 md:space-y-0 md:space-x-4 py-4 md:px-4">
             <div class="y space-y-4 md:w-1/2 lg:w-1/4">
-                <div class="y bg-ui-900 py-2 md:rounded-lg text-sm px-2">
-                    <template v-for="(field, key) in info">
-                        <div v-if="field" class="x justify-between p-2">
-                            <span class="capitalize">{{ field.name ?? key }}:</span>
-                            <Link v-if="field.url" :href="field.url" class="text-white">{{ field.value ?? profile[key] }}</Link>
-                            <span v-else>{{ field.value ?? profile[key] }}</span>
-                        </div>
-                    </template>
-                    <div v-if="profile.birthday" class="x justify-between p-2">
-                        <span class="capitalize">Birthday</span>
-                        <span>{{ new Date(profile.birthday).toLocaleDateString() }} ({{ yearsSince(profile.birthday) }}yo)</span>
-                    </div>
-                </div>
+                <PaneTable title="Account Info" :data="infoData" :links="infoLinks"/>
                 <p v-if="profile.birthday && isSameDay(profile.birthday)" class="pane font-bold text-center !mt-2 text-fuchsia-300">Happy Birthday!!!</p>
                 <p v-if="profileAge > 0" class="pane font-bold text-center !mt-2" :class="serviceColor">{{ capitalize(writtenNumber(profileAge)) }} Years of Service</p>
+                <PaneTable v-if="Object.keys(relationshipData).length > 0" title="Social Stats" :data="relationshipData" :links="relationshipLinks"/>
                 <RatingsCurve :model="profile" :curve="curve" type="user"/>
             </div>
             <div class="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4 md:w-1/2 lg:w-3/4">

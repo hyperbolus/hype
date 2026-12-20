@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboards\User;
 
+use App\Enums\VisibilityType;
 use App\Hype;
 use App\Models\System\User;
 use Illuminate\Http\RedirectResponse;
@@ -25,20 +26,25 @@ class ProfileInformationController extends Controller
 
         $user->update($request->validate([
             'pronouns' => ['string', 'max:32', 'nullable'],
-            'pronouns_visibility' => ['integer', Rule::in([0, 1, 2])],
+            'pronouns_visibility' => ['integer', Rule::in(VisibilityType::attributes())],
 
             'flag' => [Rule::in(array_merge(...Hype::$flags)), 'nullable'],
 
             'location' => ['string', 'max:32', 'nullable'],
-            'location_visibility' => ['integer', Rule::in([0, 1, 2])],
+            'location_visibility' => ['integer', Rule::in(VisibilityType::attributes())],
 
             'birthday' => ['date', 'nullable'],
-            'birthday_visibility' => ['integer', Rule::in([0, 1, 2])],
+            'birthday_visibility' => ['integer', Rule::in(VisibilityType::attributes())],
 
             'bio' => ['string', 'max:4000', 'nullable'],
 
             'signature' => ['string', 'max:200', 'nullable'],
             'signature_visibility' => ['integer', Rule::in([0, 1])],
+
+            'friends_visibility' => ['integer', Rule::enum(VisibilityType::class)],
+            'enemies_visibility' => ['integer', Rule::enum(VisibilityType::class)],
+            'following_visibility' => ['integer', Rule::enum(VisibilityType::class)],
+            'followers_visibility' => ['integer', Rule::enum(VisibilityType::class)],
         ]));
 
         return redirect()->route('settings.profile');

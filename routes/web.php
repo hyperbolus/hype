@@ -164,6 +164,10 @@ Route::get('/profile/{profile:name}', [ProfileController::class, 'show'])->name(
 Route::get('/users', [UserController::class, 'index'])->name('users.index');
 Route::get('/user/{user:id}', [UserController::class, 'show'])->name('users.show');
 
+Route::get('/user/{user:id}/{relationship}', [UserController::class, 'relationships'])
+    ->where('relationship', 'following|followers|friends|enemies')
+    ->name('users.relationships');
+
 Route::get('/user/{user:id}/reviews', [UserController::class, 'reviews'])->name('users.reviews');
 Route::get('/user/{user:id}/posts', [UserController::class, 'posts'])->name('users.posts');
 Route::get('/user/{user:id}/playlists', [UserController::class, 'playlists'])->name('users.playlists');
