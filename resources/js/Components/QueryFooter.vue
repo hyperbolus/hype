@@ -25,7 +25,7 @@ const promptPerPage = () => {
 </script>
 <template>
     <div class="x justify-between items-center text-sm px-2">
-        <div>{{ results.from }}-{{ results.to }} of {{ results.total }}</div>
+        <div>{{ results.from ?? 0 }}-{{ results.to ?? 0 }} of {{ results.total }}</div>
         <div v-if="sorting" class="x items-center space-x-1">
             <span @click="promptPerPage" class="text-sm rounded-md border border-ui-700 px-1 py-0.5">{{ results.per_page }}</span>
             <span class="pb-0.5">results per page</span>
