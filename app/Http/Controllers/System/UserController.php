@@ -54,6 +54,7 @@ class UserController extends Controller
                 ->paginate(),
             'sorting' => sorting($q->getQuery()),
             'type' => $type,
+            'available' => $user->availableRelationships(),
         ])->meta($user->name, 'View user relationships')
             ->breadcrumbs([
                 crumb('Users', route('users.index'))
@@ -62,24 +63,9 @@ class UserController extends Controller
 
     public function show(User $user): Responsable
     {
-        $relationshipCounts = [];
-
-        if (auth()->check() && $user->id === auth()->user()->id) {
-            $relationshipCounts = $user->controlledRelationships;
-        } else {
-            foreach ($user->controlledRelationships as $type) {
-                $visibility = $user->getAttribute($type . '_visibility');
-                if ($visibility === 1 || $visibility === 3 || $visibility === null) $relationshipCounts[] = $type;
-                if ($visibility === 2) {
-                    if (!auth()->check()) continue;
-                    if ($user->hasRelationshipTo(auth()->user(), RelationshipType::Friend)) $relationshipCounts[] = $type;
-                }
-            }
-        }
-
         // TODO: appends
         return page('Users/Show', [
-            'profile' => $user->withRelationships()->loadCount([...$relationshipCounts, 'threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
+            'profile' => $user->withRelationships()->loadCount([...$user->availableRelationships(), 'threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
             'comments' => $user->comments()->latest()->paginate(10, ['*'], 'comments'),
             'curve' => Review::curve($user)
         ])->meta($user->name, $user->bio ?? 'This user has no bio.')

@@ -250,6 +250,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this;
     }
 
+    public function availableRelationships(): array
+    {
+        $out = [];
+
+        if (auth()->check() && $this->id === auth()->user()->id) {
+            $out = $this->controlledRelationships;
+        } else {
+            foreach ($this->controlledRelationships as $type) {
+                $visibility = $this->getAttribute($type . '_visibility');
+                if ($visibility === 1 || $visibility === 3 || $visibility === null) $out[] = $type;
+                if ($visibility === 2) {
+                    if (!auth()->check()) continue;
+                    if ($this->hasRelationshipTo(auth()->user(), RelationshipType::Friend)) $out[] = $type;
+                }
+            }
+        }
+
+        return $out;
+    }
+
     public function changeName(string $new, ?string $reason = null, bool $hide = false, ?int $changer = null): void
     {
         // Create name change log
