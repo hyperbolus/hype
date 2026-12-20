@@ -1,5 +1,5 @@
 <script setup>
-import {onBeforeMount} from 'vue';
+import {onBeforeMount, onMounted} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import SiteNav from "@/Components/SiteNav.vue";
 import Breadcrumbs from "../Components/Breadcrumbs.vue";
@@ -48,6 +48,21 @@ onBeforeMount(() => {
     // Required for global cache on first load
     useSettingsStore()
     useStatisticsStore()
+});
+
+onMounted(() => {
+    let parent = document.getElementById('globalSearchBar');
+    if (!parent) return;
+    let flags = 0;
+    for (let el of parent.children) {
+        if (el.dataset['asymptoteHeaderFollowing'] === 'true' || el.dataset['asymptoteHeaderPreferences'] === "true") {
+            flags++;
+            // el.outerHTML = el.outerHTML;
+            // el.addEventListener('click');
+            window.alert('scab');
+        }
+    }
+
 });
 </script>
 <template>
