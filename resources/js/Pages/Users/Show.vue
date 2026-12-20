@@ -67,12 +67,21 @@ const relationshipData = computed(() => {
     return out;
 });
 
-const relationshipLinks = {
-    followers: route('users.relationships', {user: props.profile.id, relationship: 'followers'}),
-    following: route('users.relationships', {user: props.profile.id, relationship: 'following'}),
-    friends: route('users.relationships', {user: props.profile.id, relationship: 'friends'}),
-    enemies: route('users.relationships', {user: props.profile.id, relationship: 'enemies'}),
-};
+const relationshipLinks = computed(() => {
+    let out = {
+        followers: route('users.relationships', {user: props.profile.id, relationship: 'followers'}),
+        following: route('users.relationships', {user: props.profile.id, relationship: 'following'}),
+        friends: route('users.relationships', {user: props.profile.id, relationship: 'friends'}),
+        enemies: route('users.relationships', {user: props.profile.id, relationship: 'enemies'}),
+    };
+
+    if (props.profile.followers_visibility === 3) delete out['followers'];
+    if (props.profile.following_visibility === 3) delete out['following'];
+    if (props.profile.friends_visibility === 3) delete out['friends'];
+    if (props.profile.enemies_visibility === 3) delete out['enemies'];
+
+    return out;
+});
 </script>
 <template>
     <app-layout :fullwidth="true" title="Profile" :decorations="false">
