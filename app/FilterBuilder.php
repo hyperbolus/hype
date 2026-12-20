@@ -71,7 +71,7 @@ class FilterBuilder extends Builder implements Arrayable
         if (array_key_exists($this->sortBy, $sortable) && $sortable[$this->sortBy] instanceof \Closure) {
             $sortable[$this->sortBy]($this);
         } else {
-            $this->orderBy($this->sortBy, $this->direction);
+            $this->orderBy($this->getModel()->getTable().'.'.$this->sortBy, $this->direction);
         }
 
         return $this;
