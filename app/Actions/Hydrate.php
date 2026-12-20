@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\LevelDifficulty;
 use App\Models\Game\Level;
 use App\Models\Game\Profile;
+use Exception;
 use Illuminate\Support\Facades\Http;
 
 class Hydrate
