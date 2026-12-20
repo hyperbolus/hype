@@ -1,12 +1,10 @@
 <?php
 
-use App\Models\Content\Stencil;
 use App\Models\Game\LevelReplay;
 use App\Models\Media;
 use Hashids\Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,7 +32,11 @@ Route::get('/tags', [\App\Http\Controllers\System\SearchController::class, 'tags
 //    return $playlist;
 //});
 Route::get('/level/{id}', function ($id) {
-    $level = \App\Models\Game\Level::query()->with(['tags'])->withCount(['reviews'])->find($id);
+    $level = \App\Actions\Hydrate::level($id);
+
+    if (!$level) abort(404);
+
+    $level->load(['tags'])->loadCount(['reviews']);
     $level->tags->map(function (\App\Models\Content\Tag $tag) {
         $tag->makeHidden(['model', 'namespace', 'pivot', 'created_at', 'updated_at']);
         $tag->setAttribute('verified', $tag['pivot']['verified']);
