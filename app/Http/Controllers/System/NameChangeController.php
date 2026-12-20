@@ -20,8 +20,8 @@ class NameChangeController extends Controller
             }
         }])->findOrFail($id);
 
-        return page('Users/Names', [
-            'profile' => $user,
+        return page('Users/Sections/Names', [
+            'profile' => $user->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
         ])->meta('Username History', 'View username history of ' . $user->name)
             ->breadcrumbs([
                 crumb('Users', route('users.index')),

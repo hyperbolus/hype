@@ -41,8 +41,8 @@ class ReputationLogController extends Controller
                 ->paginate(25);
         }
 
-        return page('Users/Reputation', [
-            'profile' => $user,
+        return page('Users/Sections/Reputation', [
+            'profile' => $user->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'reps' => $reps,
             'rep' => $rep,
             'filter' => $request->string('filter'),

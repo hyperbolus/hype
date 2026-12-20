@@ -1,13 +1,13 @@
 <script setup>
-import AppLayout from '@/Layouts/Dash.vue'
 import Icon from "@/Components/Icon.vue";
+import UserLayout from "@/Pages/Users/Partials/UserLayout.vue";
 
 const props = defineProps({
     profile: Object,
 })
 </script>
 <template>
-    <app-layout>
+    <UserLayout :profile="profile">
         <div class="flex flex-col space-y-2 md:w-3/4">
             <div class="flex justify-between items-center">
                 <h2 class="font-bold text-2xl">{{ profile.name }}'s Username History</h2>
@@ -21,5 +21,5 @@ const props = defineProps({
             </div>
             <div v-else>No name changes have been logged</div>
         </div>
-    </app-layout>
+    </UserLayout>
 </template>
