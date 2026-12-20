@@ -1,6 +1,6 @@
 <script setup>
 import {Link, useForm} from "@inertiajs/vue3";
-import {difficulty, isAdmin} from "@/util.js";
+import {difficulty, displayRating, isAdmin} from "@/util.js";
 import LevelRatingStamp from "@/Components/LevelRatingStamp.vue";
 import Tooltip from "@/Components/Tooltip.vue";
 import route from "ziggy-js";
@@ -127,6 +127,18 @@ const {submit} = usePlaylistManager();
                     </div>
                 </div>
                 <LevelRatingStamp v-if="showRatings" :level="level"/>
+            </div>
+            <div v-if="0" class="pr-3">
+                <div class="y items-center px-3 py-1 bg-ui-950/75 border border-ui-500/50 backdrop-blur rounded-lg">
+                    <div>
+                        <span class="font-bold text-2xl">{{ displayRating(level.rating_overall) }}</span>
+                        <span class="text-sm text-ui-500">/10</span>
+                    </div>
+                    <Link :href="route('levels.reviews.show', level.id)" class="x gap-1 items-center text-xs text-ui-400">
+                        <Icon name="pencil-square" size="16" scale="size-3"/>
+                        <span class="hover:underline">{{ level.reviews_count ?? 0 }}</span>
+                    </Link>
+                </div>
             </div>
         </div>
         <div v-if="contextMenu && context" class="y absolute right-1 top-12 rounded-md border border-ui-700 bg-ui-800 z-50">
