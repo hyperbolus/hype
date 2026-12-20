@@ -76,7 +76,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): JsonResponse|RedirectResponse
     {
-        if (IP::query()->where('address', $request->ip())->get()->count() > 0) throw ValidationException::withMessages(['name' => 'Account registration is temporarily disabled']);
+        if (IP::query()->where('last_seen_at', '>', now()->subMonth())->where('address', $request->ip())->count() > 0) throw ValidationException::withMessages(['name' => 'Account registration is temporarily disabled']);
         if (Security::isProxy($request->ip())) throw ValidationException::withMessages(['name' => 'Account registration is temporarily disabled']);
 
         Validator::make($request->all(), [
