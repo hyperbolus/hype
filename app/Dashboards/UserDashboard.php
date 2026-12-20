@@ -17,6 +17,12 @@ class UserDashboard extends Dashboard
             'description' => 'Customize your user profile',
             'icon' => 'user-circle'
         ],
+        'settings.account' => [
+            'title' => 'Account Info',
+            'component' => 'Dashboards/User/Account',
+            'description' => 'Manage your account settings',
+            'icon' => 'cog'
+        ],
         'settings.relationships' => [
             'title' => 'Relationships',
             'component' => 'Dashboards/User/Relationships',
@@ -34,12 +40,6 @@ class UserDashboard extends Dashboard
             'component' => 'Dashboards/User/Data',
             'description' => 'Manage your account data',
             'icon' => 'briefcase'
-        ],
-        'settings.account' => [
-            'title' => 'Account',
-            'component' => 'Dashboards/User/Account',
-            'description' => 'Manage your account settings',
-            'icon' => 'cog'
         ],
     ];
 

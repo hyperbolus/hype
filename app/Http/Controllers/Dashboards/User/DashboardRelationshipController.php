@@ -3,41 +3,40 @@
 namespace App\Http\Controllers\Dashboards\User;
 
 use App\Dashboards\UserDashboard;
-use App\Enums\RelationshipType;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Validation\Rule;
 
 class DashboardRelationshipController extends Controller
 {
     public function show(Request $request): Responsable
     {
-        $request->validate([
-            'type' => ['nullable', Rule::in(['friends', 'enemies', 'blocked', 'muted'])],
-            'filter' => ['nullable', Rule::in(['pending', 'all', 'online'])]
-        ]);
+        $request->user()->load(['sentRelationships', 'receivedRelationships']);
 
-        $map = [
-            'friends' => RelationshipType::Friend,
-            'enemies' => RelationshipType::Enemy,
-            'blocked' => RelationshipType::Block,
-            'muted' => RelationshipType::Mute,
-        ];
-
-        $type = (string) $request->string('type', 'blocked');
-        $filter = (string) $request->string('type', 'all');
-
-        $sent = [];
-        $received = [];
-
-        if ($map[$type] === RelationshipType::Block) {
-            $sent = $request->user()->blockedUsers;
-        }
-
+        // standalone, floating, one-way, unary, labelled, unilateral, asserted
         return UserDashboard::page('settings.relationships', [
-            'sent' => $sent,
-            'received' => $received,
+            'accepted' => $request->user()->acceptedRelationships->groupBy('pivot.type')->map(function ($r) {
+                return $r->mapWithKeys(function ($user) {
+                    return [$user->id => $user];
+                });
+            }),
+            'unilateral' => $request->user()->unilateralRelationships->groupBy('pivot.type')->map(function ($r) {
+                return $r->mapWithKeys(function ($user) {
+                    return [$user->id => $user];
+                });
+            }),
+            'pending' => [
+                'sent' => $request->user()->sentRelationships->groupBy('pivot.type')->map(function ($r) {
+                    return $r->mapWithKeys(function ($user) {
+                        return [$user->id => $user];
+                    });
+                }),
+                'received' => $request->user()->receivedRelationships->groupBy('pivot.type')->map(function ($r) {
+                    return $r->mapWithKeys(function ($user) {
+                        return [$user->id => $user];
+                    });
+                }),
+            ],
         ]);
     }
 }

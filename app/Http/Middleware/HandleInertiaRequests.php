@@ -96,33 +96,26 @@ class HandleInertiaRequests extends Middleware
                 ];
             },
             'user' => function () use ($request) {
-                if (!$request->user()) {
+            $user = $request->user();
+                if (!$user) {
                     return null;
                 }
 
-                return array_merge($request->user()->itsMe()->toArray(), [
+                return array_merge($user->itsMe()->toArray(), [
                     'impersonating' => app('impersonate')->isImpersonating(),
-                    'two_factor_enabled' => !is_null($request->user()->two_factor_secret),
-                    //'linked_accounts' => $request->user()->accounts,
-                    'roles' => $request->user()->roles->pluck('name'),
-                    'relationships' => $request->user()->relationships()->get()->groupBy(function ($relationship) {
+                    'two_factor_enabled' => !is_null($user->two_factor_secret),
+                    'roles' => $user->roles->pluck('name')->toArray(),
+                    'relationships' => $user->relationships->groupBy(function ($relationship) {
                         return $relationship->pivot->type;
                     })->map(function ($relationship) {
-                        return $relationship->keyBy('id');
-                    }),
-                    'notifications' => (function () use ($request) {
-                        $user = $request->user();
-                        /**
-                         * @type User $user
-                         */
-                        return $user->unreadNotifications()->get();
-                    })(),
-                    'messages' => Message::query()->where('recipient_id', '=', $request->user()->id)->where('read_at', '=', null)->count(),
-                    'playlists' => $request->user()->playlists()->with(['levels' => function ($query) {
-                        $query->select('levels.id');
-                    }])->get()->each(function (Playlist $playlist) {
+                        return $relationship->mapWithKeys(function ($u) {
+                            return [$u->id => $u->pivot];
+                        });
+                    })->toArray(),
+                    'playlists' => $user->playlists->each(function (Playlist $playlist) {
                         $playlist->setAttribute('levelIDs', $playlist->levels->modelKeys());
-                    }),
+                    })->toArray(),
+                    'notifications' => $user->unreadNotifications->toArray(),
                 ]);
             },
             'errors' => [],

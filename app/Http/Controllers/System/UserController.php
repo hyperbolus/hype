@@ -28,13 +28,8 @@ class UserController extends Controller
     {
         // TODO: appends
         return page('Users/Show', [
-            'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews', 'names']),
             'comments' => $user->comments()->latest()->paginate(10, ['*'], 'comments'),
-            'reviews' => Review::withReview()
-                ->latest()
-                ->where('user_id', $user->id)
-                ->with('level')
-                ->paginate(5, ['*'], 'reviews'),
             'curve' => Review::curve($user)
         ])->meta($user->name, $user->bio ?? 'This user has no bio.')
             ->breadcrumbs([
@@ -63,7 +58,7 @@ class UserController extends Controller
         }
 
         return page('Users/Sections/Reviews', [
-            'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'reviews' => sorting($reviews)->latest()
                 ->filters()
                 ->removeFilter('following')
@@ -88,7 +83,7 @@ class UserController extends Controller
         $paginate = $videos->paginate();
 
         return page('Users/Sections/Videos', [
-            'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'videos' => $paginate,
             'sorting' => $videos
         ])->meta('Videos', $user->name . ' has added ' . $paginate->total() . ' to the site')
@@ -113,7 +108,7 @@ class UserController extends Controller
         $playlists = $playlists->paginate(10);
 
         return page('Users/Sections/Playlists', [
-            'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'playlists' => $playlists,
             'sorting' => sorting(Playlist::class)
         ])->meta('Playlists', $user->name . ' has ' . $playlists->total() . ' playlists')
@@ -132,7 +127,7 @@ class UserController extends Controller
             ->paginate(10);
 
         return page('Users/Sections/Posts', [
-            'profile' => $user->withBlocks()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
+            'profile' => $user->withRelationships()->loadCount(['threads', 'posts', 'playlists', 'videos', 'reviews']),
             'posts' => $posts,
             'sorting' => sorting(Post::class)
         ])->meta('Posts', $user->name . ' has ' . $posts->total() . ' posts')

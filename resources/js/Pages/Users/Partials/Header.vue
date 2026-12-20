@@ -7,7 +7,16 @@ import soundparty from '@/../images/soundparty.jpg'
 import {Link, router} from '@inertiajs/vue3'
 import route from "ziggy-js"
 import Avatar from "@/Components/Avatar.vue";
-import {impersonate, isAdmin, isAuthenticated, isUser} from "@/util.js";
+import {
+    createRelationship,
+    deleteRelationship,
+    hasRelationship,
+    impersonate,
+    isAdmin,
+    isAuthenticated,
+    isUser,
+    relationship
+} from "@/util.js";
 import UserTitle from "@/Components/UserTitle.vue";
 import 'vue-advanced-cropper/dist/style.css';
 import Username from "@/Components/Username.vue";
@@ -57,7 +66,7 @@ const tabs = {
                         <Icon class="text-white" name="pencil"/>
                     </Link>
                     <template v-else-if="isAuthenticated()">
-                        <Link v-if="!profile.blocking && !profile.blocked" :href="route('inbox.show', profile)" class="bg-ui-900/75 p-2.5 rounded-full">
+                        <Link v-if="!profile.blocking && !hasRelationship(4, profile)" :href="route('inbox.show', profile)" class="bg-ui-900/75 p-2.5 rounded-full">
                             <Icon class="text-white" name="envelope"/>
                         </Link>
                         <Dropdown>
@@ -76,12 +85,20 @@ const tabs = {
                                     </Lightbox>
                                     <div v-if="isAdmin()" @click="impersonate(profile.id)" class="px-2 py-1 hover:bg-ui-800">Impersonate</div>
                                     <div class="border-t border-ui-700"></div>
-                                    <div v-if="$page.props.user.relationships[4]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 4})" class="px-2 py-1 hover:bg-ui-800">Unblock</div>
-                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 4})" class="px-2 py-1 hover:bg-ui-800">Block</div>
-                                    <div v-if="$page.props.user.relationships[3]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 3})" class="px-2 py-1 hover:bg-ui-800">Unmute</div>
-                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 3})" class="px-2 py-1 hover:bg-ui-800">Mute</div>
-                                    <div v-if="$page.props.user.relationships[5]?.hasOwnProperty(profile.id)" @click="router.delete(route('relationships.destroy', profile.id), {type: 5})" class="px-2 py-1 hover:bg-ui-800">Unfollow</div>
-                                    <div v-else @click="router.post(route('relationships.store'), {user_id: profile.id, type: 5})" class="px-2 py-1 hover:bg-ui-800">Follow</div>
+                                    <div v-if="hasRelationship(4, profile)" @click="deleteRelationship(4, profile)" class="px-2 py-1 hover:bg-ui-800">Unblock</div>
+                                    <div v-else @click="createRelationship(4, profile)" class="px-2 py-1 hover:bg-ui-800">Block</div>
+                                    <div v-if="hasRelationship(3, profile)" @click="deleteRelationship(3, profile)" class="px-2 py-1 hover:bg-ui-800">Unmute</div>
+                                    <div v-else @click="createRelationship(3, profile)" class="px-2 py-1 hover:bg-ui-800">Mute</div>
+                                    <div v-if="hasRelationship(5, profile)" @click="deleteRelationship(5, profile)" class="px-2 py-1 hover:bg-ui-800">Unfollow</div>
+                                    <div v-else @click="createRelationship(5, profile)" class="px-2 py-1 hover:bg-ui-800">Follow</div>
+                                    <div v-if="relationship(1, profile)?.accepted" @click="deleteRelationship(1, profile)" class="px-2 py-1 hover:bg-ui-800">Unfriend</div>
+                                    <div v-else-if="profile.request_friend" @click="createRelationship(1, profile)" class="px-2 py-1 hover:bg-ui-800">Accept Friend Request</div>
+                                    <div v-else-if="hasRelationship(1, profile)" @click="deleteRelationship(1, profile)" class="px-2 py-1 hover:bg-ui-800">Cancel Friend Request</div>
+                                    <div v-else @click="createRelationship(1, profile)" class="px-2 py-1 hover:bg-ui-800">Send Friend Request</div>
+                                    <div v-if="relationship(2, profile)?.accepted" @click="deleteRelationship(2, profile)" class="px-2 py-1 hover:bg-ui-800">Reconcile</div>
+                                    <div v-else-if="profile.request_enemy" @click="createRelationship(2, profile)" class="px-2 py-1 hover:bg-ui-800">Accept Enemy Request</div>
+                                    <div v-else-if="hasRelationship(2, profile)" @click="deleteRelationship(2, profile)" class="px-2 py-1 hover:bg-ui-800">Cancel Enemy Request</div>
+                                    <div v-else @click="createRelationship(2, profile)" class="px-2 py-1 hover:bg-ui-800">Send Enemy Request</div>
                                 </div>
                             </template>
                         </Dropdown>

@@ -1,6 +1,6 @@
 import {useDark, useStorage, useToggle} from "@vueuse/core";
 import {ref, watch} from "vue";
-import {router, usePage} from "@inertiajs/vue3";
+import {router, useForm, usePage} from "@inertiajs/vue3";
 import route from "ziggy-js";
 import {useSettingsStore} from "@/stores/settings.ts";
 
@@ -123,6 +123,24 @@ export const hasRelationship = (type, user) => {
     if (typeof user === 'object') user = user?.id ?? '';
 
     return usePage().props.user.relationships[type]?.hasOwnProperty(user);
+}
+
+export const relationship = (type, user) => {
+    if (!hasRelationship(type, user)) return null;
+
+    if (typeof user === 'object') user = user?.id ?? '';
+
+    return usePage().props.user.relationships[type][user];
+}
+
+export const createRelationship = (type, user) => {
+    if (typeof user === 'object') user = user?.id ?? '';
+    useForm({type, user_id: user}).post(route('relationships.store'));
+}
+
+export const deleteRelationship = (type, user) => {
+    if (typeof user === 'object') user = user?.id ?? '';
+    useForm({type}).delete(route('relationships.destroy', user));
 }
 
 export const siteName = () => {

@@ -13,7 +13,7 @@ class RelationshipController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $data = $request->validate([
             'user_id' => [
                 'required',
                 // No tulpas, sorry
@@ -21,14 +21,38 @@ class RelationshipController extends Controller
                 // No selfcest, sorry
                 Rule::notIn([$request->user()->id]),
             ],
-            'type' => ['required', Rule::in(RelationshipType::cases())],
-
+            'type' => ['required', Rule::enum(RelationshipType::class)],
         ]);
+
+        $type = RelationshipType::from($data['type']);
+
+        if ($type->isMutual()) {
+            $inverse = Relationship::query()
+                ->where('type', $type)
+                ->where('from_id', $data['user_id'])
+                ->where('to_id', $request->user()->id)
+                ->first();
+
+            // Other person already send a request, accept it and create both relationships
+            if ($inverse) {
+                $inverse->accepted = true;
+                $inverse->save();
+
+                Relationship::query()->upsert([
+                    'from_id' => $request->user()->id,
+                    'to_id' => $data['user_id'],
+                    'type' => $type,
+                    'accepted' => true,
+                ], ['from_id', 'to_id', 'type'], ['from_id', 'to_id', 'type', 'accepted']);
+
+                return back();
+            }
+        }
 
         Relationship::query()->upsert([
             'from_id' => $request->user()->id,
-            'to_id' => $request->integer('user_id'),
-            'type' => $request->integer('type'),
+            'to_id' => $data['user_id'],
+            'type' => $type,
         ], ['from_id', 'to_id', 'type'], ['from_id', 'to_id', 'type']);
 
         return back();
@@ -41,21 +65,27 @@ class RelationshipController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        $request->validate([
-            'user_id' => [
-                'required',
-                Rule::exists('users', 'id'),
-                Rule::notIn([$request->user()->id]),
-            ],
-            'type' => ['required', Rule::in(RelationshipType::cases())],
+        if ($user === $request->user()->id) invalid('user', 'No selfcest');
 
+        $type = $request->validate([
+            'type' => ['required', 'integer', Rule::enum(RelationshipType::class)],
         ]);
 
+        $type = RelationshipType::from($type['type']);
+
         Relationship::query()
-            ->where('type', $request->integer('type'))
+            ->where('type', $type)
             ->where('from_id', $request->user()->id)
             ->where('to_id', $user->id)
             ->delete();
+
+        if ($type->isMutual()) {
+            Relationship::query()
+                ->where('type', $type)
+                ->where('to_id', $request->user()->id)
+                ->where('from_id', $user->id)
+                ->delete();
+        }
 
         return back();
     }

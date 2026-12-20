@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\Relationship;
+
 enum RelationshipType: int
 {
     case Follow = 5;
@@ -19,5 +21,10 @@ enum RelationshipType: int
             'friend' => self::Follow,
             'enemy' => self::Enemy,
         ][$value] ?? null;
+    }
+
+    public function isMutual(): bool
+    {
+        return array_search($this, Relationship::$mutual);
     }
 }

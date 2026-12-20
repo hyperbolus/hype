@@ -509,7 +509,7 @@ const cosm = computed(() => {
                     <span class="text-sm px-2 capitalize">{{ key }} Visibility</span>
                     <select v-model="profileForm[`${key}_visibility`]" class="px-2 py-1 border-0 rounded-lg bg-ui-800 w-full">
                         <option :value="0">Just Me</option>
-                        <!--<option :value="2">Friends</option>-->
+                        <option :value="2">Friends Only</option>
                         <option :value="1">Everyone</option>
                     </select>
                 </div>

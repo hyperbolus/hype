@@ -122,8 +122,11 @@ class User extends Authenticatable implements MustVerifyEmail
         static::retrieved(function (User $user) {
             foreach ($user->controlled as $field => $vis) {
                 $visibility = $user->getAttribute($vis);
-                // TODO: public, private, friends etc.
                 if ($visibility === 1) $user->makeVisible($field);
+                if ($visibility === 2) {
+                    if (!auth()->check()) continue;
+                    if ($user->hasRelationshipTo(auth()->user(), RelationshipType::Friend)) $user->makeVisible($field);
+                }
             }
         });
     }
@@ -175,6 +178,32 @@ class User extends Authenticatable implements MustVerifyEmail
         return Relationship::exists(RelationshipType::Block, $this->id, $user);
     }
 
+    public function hasRelationshipRequestTo(int|User $user, RelationshipType $type): bool
+    {
+        if ($user instanceof User) $user = $user->id;
+
+        return Relationship::query()
+            ->where('type', $type)
+            ->where('from_id', $this->id)
+            ->where('to_id', $user)
+            ->whereNull('accepted')
+            ->exists();
+    }
+
+    public function hasRelationshipTo(int|User $user, RelationshipType $type): bool
+    {
+        if ($user instanceof User) $user = $user->id;
+
+        $q = Relationship::query()
+            ->where('type', $type)
+            ->where('from_id', $this->id)
+            ->where('to_id', $user);
+
+        if (array_search($type, Relationship::$mutual)) $q = $q->where('accepted', true);
+
+        return $q->exists();
+    }
+
     public function isBlockedBy(int|User|null $user): bool
     {
         if ($user instanceof User) $user = $user->id;
@@ -190,6 +219,19 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $this->setAttribute('blocked', $this->isBlockedBy($user));
         $this->setAttribute('blocking', $this->isBlocking($user));
+
+        return $this;
+    }
+
+    public function withRelationships(?User $user = null): self
+    {
+        if (!auth()->check()) return $this;
+
+        if (!$user) $user = request()->user();
+
+        $this->setAttribute('blocked', $this->isBlocking($user));
+        $this->setAttribute('request_friend', $this->hasRelationshipRequestTo($user, RelationshipType::Friend));
+        $this->setAttribute('request_enemy', $this->hasRelationshipRequestTo($user, RelationshipType::Enemy));
 
         return $this;
     }
@@ -261,6 +303,26 @@ class User extends Authenticatable implements MustVerifyEmail
     // </editor-fold>
 
     // <editor-fold desc="Relationships">
+    public function acceptedRelationships(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('relationships.accepted', true)->withPivot(['id', 'type', 'category', 'accepted']);
+    }
+
+    public function unilateralRelationships(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivotNotIn('relationships.type', Relationship::$mutual)->withPivot(['id', 'type', 'category', 'accepted']);
+    }
+
+    public function sentRelationships(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->wherePivot('relationships.accepted', null)->withPivot(['id', 'type', 'category', 'accepted']);
+    }
+
+    public function receivedRelationships(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'to_id', 'from_id')->wherePivot('relationships.accepted', null)->withPivot(['id', 'type', 'category', 'accepted']);
+    }
+
     public function relationships(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')->withPivot(['id', 'type', 'category', 'accepted']);
@@ -327,6 +389,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function replays(): HasMany
     {
         return $this->hasMany(LevelReplay::class, 'submitter_id');
+    }
+
+    public function unreadMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'recipient_id')->whereNull('read_at');
     }
 
     public function messages(): HasMany

@@ -25,15 +25,15 @@ class ProfileInformationController extends Controller
 
         $user->update($request->validate([
             'pronouns' => ['string', 'max:32', 'nullable'],
-            'pronouns_visibility' => ['integer', Rule::in([0, 1])],
+            'pronouns_visibility' => ['integer', Rule::in([0, 1, 2])],
 
             'flag' => [Rule::in(array_merge(...Hype::$flags)), 'nullable'],
 
             'location' => ['string', 'max:32', 'nullable'],
-            'location_visibility' => ['integer', Rule::in([0, 1])],
+            'location_visibility' => ['integer', Rule::in([0, 1, 2])],
 
             'birthday' => ['date', 'nullable'],
-            'birthday_visibility' => ['integer', Rule::in([0, 1])],
+            'birthday_visibility' => ['integer', Rule::in([0, 1, 2])],
 
             'bio' => ['string', 'max:4000', 'nullable'],
 

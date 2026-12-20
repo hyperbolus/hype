@@ -13,7 +13,7 @@ class Relationship extends Model
         'type' => RelationshipType::class,
     ];
 
-    protected array $mutual = [
+    public static array $mutual = [
         RelationshipType::Enemy,
         RelationshipType::Friend,
     ];
