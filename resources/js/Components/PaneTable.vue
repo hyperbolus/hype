@@ -30,7 +30,7 @@ const { copied, copy } = useClipboard({legacy: true})
                 <Tooltip v-if="(copyables ?? []).includes(key)" @click="copy(value)" class="cursor-pointer" :class="{'text-green-500': copied}" :message="copied ? 'Copied!' : `Copy ${capitalize(key)}`">
                     <Icon scale="w-4" name="clipboard-document-list"/>
                 </Tooltip>
-                <AutoLink v-if="(links ?? {}).hasOwnProperty(key)" :href="links[key]" class="text-white hover:underline">{{ value }}</AutoLink>
+                <AutoLink v-if="(links ?? {}).hasOwnProperty(key)" :to="links[key]" class="text-white hover:underline">{{ value }}</AutoLink>
                 <span v-else>{{ value }}</span>
             </div>
         </div>
