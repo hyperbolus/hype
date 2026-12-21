@@ -505,7 +505,6 @@ const cosm = computed(() => {
                     </select>
                 </div>
             </div>
-            {{profile}}
             <div v-for="(field, key) in fields" class="flex flex-col md:flex-row space-y-1 md:space-y-0 md:space-x-2 mt-2">
                 <div class="y w-full" :class="{'md:w-1/2': field.visibility}">
                     <div class="x justify-between mt-2 text-sm px-2">
