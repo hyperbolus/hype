@@ -149,7 +149,7 @@ const muted = computed(() => {
                     </div>
                 </div>
             </div>
-            <div v-if="review.review" class="y items-center mt-2 bg-ui-800/90 rounded-lg w-full relative px-2 py-1">
+            <div v-if="review.review && !muted" class="y items-center mt-2 bg-ui-800/90 rounded-lg w-full relative px-2 py-1">
                 <div class="w-full" :class="{'max-h-48 overflow-hidden': !expanded, '[mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_25%,rgba(0,0,0,0.1)_85%,rgba(0,0,0,0)_100%);]': long && !expanded}">
                     <TipTap :key="review.id" ref="body" :editable="false" v-model="review.review"/>
                 </div>
