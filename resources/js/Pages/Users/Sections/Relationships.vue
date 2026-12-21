@@ -28,7 +28,7 @@ const props = defineProps({
                 <div class="x items-center">
                     <Avatar width="w-10" class="mr-4" :user="item"/>
                     <div class="y space-y-1">
-                        <span><Username class="font-bold text-lg" :user="item"/> <span class="hidden text-ui-400 text-sm">({{ item.pronouns }})</span></span>
+                        <span><Username class="font-bold text-lg" :user="{...item, id: type === 'followers' ? item.from_id : item.to_id}"/></span>
                     </div>
                 </div>
             </div>
