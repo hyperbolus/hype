@@ -34,11 +34,20 @@ const props = defineProps({
     expanded: Boolean,
 });
 
-const list = {
-    'rating_overall': 'OVERALL',
-    'rating_visuals': 'VISUALS',
-    'rating_gameplay': 'GAMEPLAY',
-};
+const list = computed(() => {
+    let out = {
+        'rating_overall': 'OVERALL',
+        'rating_visuals': 'VISUALS',
+        'rating_gameplay': 'GAMEPLAY',
+    };
+
+    if (prefs.value.data.extra_ratings) {
+        delete out['rating_gameplay'];
+        delete out['rating_visuals'];
+    }
+
+    return out;
+});
 
 const hovering = ref(false);
 
