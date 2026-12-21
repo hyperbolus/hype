@@ -185,11 +185,8 @@ class CalculateRatings
             $update = [
                 'id' => $levels[$i],
                 'rating_gameplay' => null,
-                'rating_gameplay_weighted' => null,
                 'rating_visuals' => null,
-                'rating_visuals_weighted' => null,
                 'rating_overall' => null,
-                'rating_overall_weighted' => null,
             ];
 
             array_map(function ($c) use (&$counts, &$totals, &$id, &$threshold, &$update) {
@@ -197,7 +194,6 @@ class CalculateRatings
                 if ($counts[$c][$id] >= $threshold) {
                     $avg = $totals[$c][$id] / $counts[$c][$id];
                     $update['rating_' . $c] = self::score($avg, $counts[$c][$id]);
-                    // $update['rating_' . $c . '_weighted'] = self::score($avg, $counts[$c][$id]);
                 }
             }, $columns);
 
