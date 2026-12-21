@@ -41,7 +41,7 @@ const list = computed(() => {
         'rating_gameplay': 'GAMEPLAY',
     };
 
-    if (prefs.value.data.extra_ratings) {
+    if (!prefs.value.data.extra_ratings) {
         delete out['rating_gameplay'];
         delete out['rating_visuals'];
     }
