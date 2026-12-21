@@ -536,11 +536,11 @@ const cosm = computed(() => {
                         <option :value="1">Everyone</option>
                     </select>
                 </div>
+                <label v-if="key === 'signature'" class="x space-x-2 items-center px-2">
+                    <Checkbox v-model="profileForm['signature_visibility']"/>
+                    <span>Show signature by default</span>
+                </label>
             </div>
-            <label class="x space-x-2 items-center px-2">
-                <Checkbox v-model="profileForm['signature_visibility']"/>
-                <span>Show signature by default</span>
-            </label>
             <Errors bag="profile"/>
             <div class="x space-x-2 items-center mt-2">
                 <Button @click="saveProfile" class="w-fit" :disabled="!profileForm.isDirty || profileForm.processing">Save</Button>
