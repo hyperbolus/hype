@@ -3,6 +3,7 @@
 namespace App\Models\System;
 
 use App\Enums\RelationshipType;
+use App\Enums\VisibilityType;
 use App\FilterBuilder;
 use App\Models\Connection;
 use App\Models\Content\Playlist;
@@ -134,12 +135,19 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         // Determines attribute visibility for $controlled based on <field>_visibility value
         static::retrieved(function (User $user) {
+            $id = auth()->hasUser() ? $user->id : null;
+
             foreach ($user->controlled as $field => $vis) {
-                $visibility = $user->getAttribute($vis);
-                if ($visibility === 1) $user->makeVisible($field);
-                if ($visibility === 2) {
-                    if (!auth()->check()) continue;
-                    if ($user->hasRelationshipTo(auth()->user(), RelationshipType::Friend)) $user->makeVisible($field);
+                $visibility = VisibilityType::tryFrom($user->getAttribute($vis));
+                if ($visibility === null) continue;
+
+                if ($id === $user->id) {
+                    $user->makeVisible($field);
+                } else {
+                    if ($visibility === VisibilityType::Public) $user->makeVisible($field);
+                    if ($visibility === VisibilityType::Friends && $id !== null) {
+                        if ($user->hasRelationshipTo($id, RelationshipType::Friend)) $user->makeVisible($field);
+                    }
                 }
             }
         });
