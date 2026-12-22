@@ -7,6 +7,9 @@ use App\Models\System\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @mixin IdeHelperRelationship
+ */
 class Relationship extends Model
 {
     protected $casts = [
