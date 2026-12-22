@@ -1,3 +1,5 @@
 allowBuilds:
   esbuild: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - axios@1.23.0
