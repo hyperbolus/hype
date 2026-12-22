@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Actions\Statistics;
 use App\Hype;
 use App\Models\Content\Playlist;
-use App\Models\System\Message;
 use App\Models\System\Setting;
 use App\Models\System\User;
 use App\Wiki;

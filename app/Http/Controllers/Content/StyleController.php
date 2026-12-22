@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Content;
 
 use App\Http\Controllers\Controller;
-use App\Models\Forge\Mod;
 use App\Models\Forge\Style;
 use App\Models\System\User;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class StyleController extends Controller
 {

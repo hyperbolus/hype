@@ -1,7 +1,5 @@
 <?php
 
-use App\Doctrine\TinyInteger;
-use Illuminate\Support\Str;
 
 return [
 

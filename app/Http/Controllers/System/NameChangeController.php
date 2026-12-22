@@ -3,12 +3,9 @@
 namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
-use App\Models\System\NameChange;
 use App\Models\System\User;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class NameChangeController extends Controller
 {

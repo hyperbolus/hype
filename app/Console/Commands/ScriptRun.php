@@ -2,11 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\Setup;
 use App\Attributes\Script;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 class ScriptRun extends Command
 {

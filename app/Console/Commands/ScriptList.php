@@ -2,10 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\Setup;
 use App\Attributes\Script;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 class ScriptList extends Command
 {

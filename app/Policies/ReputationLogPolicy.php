@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\Content\Review;
 use App\Models\System\ReputationLog;
 use App\Models\System\User;
 

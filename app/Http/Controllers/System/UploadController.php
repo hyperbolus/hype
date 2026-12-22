@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\System;
 
-use App\Models\Media;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\JsonResponse;
 use Pion\Laravel\ChunkUpload\Exceptions\UploadFailedException;

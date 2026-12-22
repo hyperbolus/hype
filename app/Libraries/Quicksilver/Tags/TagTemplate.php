@@ -2,7 +2,6 @@
 
 namespace App\Libraries\Quicksilver\Tags;
 
-use App\Models\WikiPage;
 use App\Quicksilver;
 use App\Wiki;
 use Liquid\AbstractTag;

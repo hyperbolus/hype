@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Models\Game\LevelReplay;
 use App\Models\Media;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class MacroMetadata

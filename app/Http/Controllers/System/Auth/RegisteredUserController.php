@@ -10,7 +10,6 @@ use App\Security;
 use App\Hype;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Str;
 use function event;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\StatefulGuard;

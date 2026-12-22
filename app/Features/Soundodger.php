@@ -2,7 +2,6 @@
 
 namespace App\Features;
 
-use Illuminate\Support\Lottery;
 
 class Soundodger
 {

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Game;
 
 use App\Actions\CalculateRatings;
 use App\Actions\Hydrate;
-use App\FilterBuilder;
 use App\Http\Controllers\Controller;
 use App\Models\Content\CrowdVote;
 use App\Models\Content\Playlist;
@@ -15,7 +14,6 @@ use App\Models\Game\LevelReplay;
 use App\Models\Media;
 use Hashids\Hashids;
 use Illuminate\Contracts\Support\Responsable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
