@@ -94,7 +94,7 @@ Route::group(['prefix' => '/moderation', 'middleware' => ['auth', 'verified', 'p
     Route::get('/', [ModerationController::class, 'index'])->name('moderation.home');
 
     Route::get('/ips', [ModerationIPController::class, 'index'])->name('moderation.ip.index');
-    Route::get('/users', [ModerationController::class, 'ban'])->name('moderation.users.index');
+//    Route::get('/users', [ModerationController::class, 'ban'])->name('moderation.users.index');
 
     Route::get('/bans', [ModerationBanController::class, 'index'])->name('moderation.bans.index');
     Route::post('/bans/new', [ModerationBanController::class, 'store'])->name('moderation.bans.store');
