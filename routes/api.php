@@ -47,7 +47,7 @@ Route::get('/level/{id}', function ($id) {
     return $level;
 });
 
-Route::get('/webhooks/patreon', function (Request $request) {
+Route::post('/webhooks/patreon', function (Request $request) {
     // Verify webhook comes from Patreon
     if (hash_hmac('md5', $request->getContent(), config('services.patreon.webhook_secret')) !== $request->header('X-Patreon-Signature')) abort(403);
 
