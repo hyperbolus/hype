@@ -92,6 +92,7 @@ const pages = computed(() => [
         relationships: [
             {
                 title: 'Friend Requests',
+                heading: 'Friend Requests',
                 empty: 'You have not received any friend requests',
                 verb: 'Accept',
                 type: '1',
@@ -99,6 +100,7 @@ const pages = computed(() => [
             },
             {
                 title: 'Enemy Requests',
+                heading: 'Enemy Requests',
                 empty: 'You have not received any enemy requests',
                 verb: 'Accept',
                 type: '2',

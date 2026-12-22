@@ -18,6 +18,14 @@ class Relationship extends Model
         RelationshipType::Friend,
     ];
 
+    protected $fillable = [
+        'from_id',
+        'to_id',
+        'type',
+        'accepted',
+        'category',
+    ];
+
     public static function exists(RelationshipType $type, int $from, int $to): bool
     {
         return Relationship::query()

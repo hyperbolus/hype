@@ -25,6 +25,6 @@ enum RelationshipType: int
 
     public function isMutual(): bool
     {
-        return array_search($this, Relationship::$mutual);
+        return in_array($this, Relationship::$mutual);
     }
 }

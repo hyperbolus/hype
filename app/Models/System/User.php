@@ -221,7 +221,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('from_id', $this->id)
             ->where('to_id', $user);
 
-        if (array_search($type, Relationship::$mutual)) $q = $q->where('accepted', true);
+        if (in_array($type, Relationship::$mutual)) $q = $q->where('accepted', true);
 
         return $q->exists();
     }
