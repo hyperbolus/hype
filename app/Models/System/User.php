@@ -135,7 +135,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         // Determines attribute visibility for $controlled based on <field>_visibility value
         static::retrieved(function (User $user) {
-            $id = auth()->hasUser() ? $user->id : null;
+            $id = auth()->hasUser() ? auth()->id() : null;
 
             foreach ($user->controlled as $field => $vis) {
                 $visibility = VisibilityType::tryFrom($user->getAttribute($vis));
