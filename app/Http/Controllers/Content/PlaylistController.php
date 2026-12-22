@@ -53,6 +53,8 @@ class PlaylistController extends Controller
 
     public function show(Request $request, Playlist $playlist): Responsable
     {
+        $this->authorize('view', [$playlist]);
+
         $playlist->load(['owner', 'submissions' => function ($query) {
             $query->orderBy('rank', 'asc')->orderBy('created_at', 'asc');
         }]);
