@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReputationLog extends Model
 {
-
     protected $fillable = [
         'sender_id',
         'recipient_id',

@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-use App\Models\Relationship;
+use App\Models\Social\Relationship;
 
 enum RelationshipType: int
 {

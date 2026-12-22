@@ -9,7 +9,7 @@ return [
         11 => \App\Models\Content\Tag::class,
         21 => \App\Models\Content\Post::class,
         22 => \App\Models\Content\Thread::class,
-        23 => \App\Models\System\ProfileComment::class,
+        23 => \App\Models\Social\ProfileComment::class,
 
         40 => \App\Models\Game\Level::class,
         41 => \App\Models\Game\LevelReplay::class,
@@ -18,7 +18,7 @@ return [
 
         61 => \App\Models\Forge\Style::class,
 
-        70 => \App\Models\WikiPage::class,
+        70 => \App\Models\Content\WikiPage::class,
     ],
 
     'named_morph_map' => [

@@ -4,7 +4,7 @@
 namespace App\Http\Controllers\Wiki\Special;
 
 use App\Http\Controllers\Controller;
-use App\Models\WikiPage;
+use App\Models\Content\WikiPage;
 use App\Wiki;
 use Illuminate\Http\Request;
 

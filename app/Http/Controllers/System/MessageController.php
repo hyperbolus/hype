@@ -4,7 +4,7 @@ namespace App\Http\Controllers\System;
 
 use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
-use App\Models\System\Message;
+use App\Models\Social\Message;
 use App\Models\System\User;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;

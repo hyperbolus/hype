@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers\System\Auth;
 
-use App\Models\IP;
+use App\Hype;
+use App\Models\System\IP;
 use App\Models\System\User;
 use App\Providers\RouteServiceProvider;
 use App\Rules\AllowedUserNamespace;
 use App\Security;
-use App\Hype;
-use Illuminate\Contracts\Support\Responsable;
-use Illuminate\Support\Facades\Cookie;
-use function event;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use function event;
 use function redirect;
 use function request;
 

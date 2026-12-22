@@ -2,13 +2,13 @@
 
 namespace App;
 
+use App\Models\Content\ModelRevision;
+use App\Models\Content\RevisionText;
 use App\Models\Content\Tag;
+use App\Models\Content\WikiPage;
 use App\Models\Game\Level;
 use App\Models\Game\Profile;
-use App\Models\ModelRevision;
-use App\Models\RevisionText;
 use App\Models\System\User;
-use App\Models\WikiPage;
 use Illuminate\Support\Str;
 
 class Wiki

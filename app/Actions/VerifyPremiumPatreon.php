@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\OAuthPlatform;
-use App\Models\LinkedAccount;
+use App\Models\System\LinkedAccount;
 use App\Models\System\User;
 use Exception;
 use GuzzleHttp\Promise\PromiseInterface;

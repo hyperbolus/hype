@@ -5,7 +5,6 @@ namespace App\Http\Controllers\System\Auth;
 use App\Actions\AttemptToAuthenticate;
 use App\Actions\EnsureLoginIsNotThrottled;
 use App\Actions\PrepareAuthenticatedSession;
-use App\Actions\RedirectIfTwoFactorAuthenticatable;
 use App\Http\Requests\LoginRequest;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -84,7 +83,6 @@ class AuthenticatedSessionController extends Controller
 
         return (new Pipeline(app()))->send($request)->through(array_filter([
             EnsureLoginIsNotThrottled::class,
-            RedirectIfTwoFactorAuthenticatable::class,
             AttemptToAuthenticate::class,
             PrepareAuthenticatedSession::class,
         ]));

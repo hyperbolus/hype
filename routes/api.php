@@ -1,7 +1,7 @@
 <?php
 
+use App\Models\Content\Media;
 use App\Models\Game\LevelReplay;
-use App\Models\Media;
 use Hashids\Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -52,7 +52,7 @@ Route::post('/webhooks/patreon', function (Request $request) {
     if (hash_hmac('md5', $request->getContent(), config('services.patreon.webhook_secret')) !== $request->header('X-Patreon-Signature')) abort(403);
 
     if ($request->header('X-Patreon-Event') === 'members:pledge:create') {
-        $account = \App\Models\LinkedAccount::query()->where('account_id', $request->json('relationships.user.data.id'))->first();
+        $account = \App\Models\System\LinkedAccount::query()->where('account_id', $request->json('relationships.user.data.id'))->first();
 
         // if the account doesn't come up that's fine, this member hasn't linked their Patreon to Hype
         if ($account) \App\Actions\VerifyPremiumPatreon::check(\App\Models\System\User::find($account->user_id));
@@ -198,7 +198,7 @@ $fix_style = function (\App\Models\Forge\Style $style) {
         'hd' => null,
         'uhd' => null
     ];
-    $files = $style->files->transform(function (\App\Models\Media $file, int $key) use (&$sizes) {
+    $files = $style->files->transform(function (\App\Models\Content\Media $file, int $key) use (&$sizes) {
         $sizes[$file->collection] = $key;
         $file->makeHidden(['owner_id', 'owner_type']);
         $file->setAttribute('url', Storage::disk('contabo')->temporaryUrl($file->path, now()->addHour()));

@@ -6,7 +6,7 @@ use App\Dashboards\ModerationDashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Content\Post;
 use App\Models\Content\Review;
-use App\Models\System\ProfileComment;
+use App\Models\Social\ProfileComment;
 use App\Models\System\Report;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\RedirectResponse;

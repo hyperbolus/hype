@@ -5,7 +5,7 @@ namespace App;
 use App\Libraries\Quicksilver\Tags\TagInvoke;
 use App\Libraries\Quicksilver\Tags\TagInvokeInert;
 use App\Libraries\Quicksilver\Tags\TagTemplate;
-use App\Models\ModelRevision;
+use App\Models\Content\ModelRevision;
 use Dom\HTMLDocument;
 use Exception;
 use Illuminate\Support\Facades\Log;

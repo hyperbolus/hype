@@ -74,14 +74,14 @@ Route::get('/auth/oauth/{driver}', function (Request $request, string $driver) {
     abort_if(!in_array($driver, ['patreon']), 400);
 
     if ($request->boolean('unlink') || ($request->has('unlink') && $request->string('unlink') == '')) {
-        \App\Models\LinkedAccount::query()
+        \App\Models\System\LinkedAccount::query()
             ->where('user_id', $request->user()->id)
             ->where('platform', $map[$driver])
             ->delete();
 
         return back();
     } else {
-        if (\App\Models\LinkedAccount::query()
+        if (\App\Models\System\LinkedAccount::query()
             ->where('user_id', $request->user()->id)
             ->where('platform', $map[$driver])
             ->exists()) return back();
@@ -93,7 +93,7 @@ Route::get('/auth/oauth/{driver}', function (Request $request, string $driver) {
 Route::get('/auth/callback/patreon', function (Request $request) {
     $user = Socialite::driver('patreon')->user();
 
-    $account = \App\Models\LinkedAccount::query()
+    $account = \App\Models\System\LinkedAccount::query()
         ->where('account_id', $user->getId())
         ->where('platform', \App\Enums\OAuthPlatform::Patreon)
         ->first();
@@ -102,7 +102,7 @@ Route::get('/auth/callback/patreon', function (Request $request) {
 
     // Creates new if not exists, otherwise overwrite, including user owner
     if (!$account) {
-        $account = new \App\Models\LinkedAccount();
+        $account = new \App\Models\System\LinkedAccount();
     } else if ($account->user_id !== $request->user()->id) {
         $oldOwner = $account->user_id;
     }
@@ -135,7 +135,7 @@ Route::name('auth::')->group(function () {
         if ($request->user()->banned_at === null) return redirect('/');
 
         return page('Auth/Banned', [
-            'ban' => \App\Models\Ban::query()->latest()->where('bannable_id', $request->user()->id)->first()
+            'ban' => \App\Models\System\Ban::query()->latest()->where('bannable_id', $request->user()->id)->first()
         ]);
     })->middleware(['auth'])->name('banned');
 
@@ -189,27 +189,5 @@ Route::name('auth::')->group(function () {
 
         Route::post('/auth/reset-password', [NewPasswordController::class, 'store'])->name('update');
     });
-    //</editor-fold>
-
-    //<editor-fold desc="Two Factor Authentication">
-    Route::get('/auth/2fa', [\App\Http\Controllers\System\Auth\TwoFactorAuthenticatedSessionController::class, 'create'])->middleware(['guest'])->name('2fa.login');
-
-    Route::post('/auth/2fa', [\App\Http\Controllers\System\Auth\TwoFactorAuthenticatedSessionController::class, 'store'])->middleware(['guest', 'throttle:6,1'])->name('2fa.login.stpre');
-
-    Route::middleware(['auth', 'password.confirm'])->group(function () {
-        Route::post('/user/2fa', [\App\Http\Controllers\System\Auth\TwoFactorAuthenticationController::class, 'store'])->name('enable');
-
-        /*Route::post('/user/confirmed-two-factor-authentication', [ConfirmedTwoFactorAuthenticationController::class, 'store'])
-            ->middleware($twoFactorMiddleware)
-            ->name('auth::two-factor.confirm'); TODO: investigate, new feature in v1.x */
-
-        Route::delete('/user/2fa', [\App\Http\Controllers\System\Auth\TwoFactorAuthenticationController::class, 'destroy'])->name('disable');
-
-        Route::get('/user/2fa/qr', [\App\Http\Controllers\System\Auth\TwoFactorQrCodeController::class, 'show'])->name('qr');
-
-        Route::get('/user/2fa/recovery-codes', [\App\Http\Controllers\System\Auth\RecoveryCodeController::class, 'index'])->name('recovery');
-
-        Route::post('/user/2fa/recovery-codes', [\App\Http\Controllers\System\Auth\RecoveryCodeController::class, 'store'])->name('recovery.store');
-    })->name('2fa.');
     //</editor-fold>
 });

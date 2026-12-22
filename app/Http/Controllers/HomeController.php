@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Article;
+use App\Models\Content\Article;
 use App\Models\Content\Review;
 use App\Models\Content\Thread;
 use App\Models\Content\Video;

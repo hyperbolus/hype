@@ -2,7 +2,7 @@
 
 namespace App\Models\Game;
 
-use App\Models\Media;
+use App\Models\Content\Media;
 use App\Models\System\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

@@ -2,7 +2,6 @@
 
 namespace App\Models\Content;
 
-use App\Models\Media;
 use App\Models\System\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Post extends Model
 {
     use SoftDeletes;
+
     protected $casts = [
         'rich' => 'boolean',
         'signature' => 'boolean',

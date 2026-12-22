@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\IP;
+use App\Models\System\IP;
 use App\Models\System\User;
 use Closure;
 use Illuminate\Http\Request;

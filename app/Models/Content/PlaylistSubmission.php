@@ -4,7 +4,6 @@ namespace App\Models\Content;
 
 use App\Models\Game\Level;
 use App\Models\System\User;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PlaylistSubmission extends Model
 {
-    use HasFactory;
-
     protected $casts = [
         'accepted' => 'boolean',
     ];

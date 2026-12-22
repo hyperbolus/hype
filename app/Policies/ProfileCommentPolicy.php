@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\System\ProfileComment;
+use App\Models\Social\ProfileComment;
 use App\Models\System\User;
 
 class ProfileCommentPolicy

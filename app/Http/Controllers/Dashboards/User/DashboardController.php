@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Dashboards\User;
 
 use App\Dashboards\UserDashboard;
 use App\Hype;
-use App\Models\Cosmetic;
+use App\Models\System\Cosmetic;
 use App\Models\System\User;
 use App\Rules\AllowedUserNamespace;
 use Illuminate\Contracts\Support\Responsable;

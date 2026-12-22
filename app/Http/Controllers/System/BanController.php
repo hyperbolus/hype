@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
-use App\Models\Ban;
+use App\Models\System\Ban;
 use Illuminate\Contracts\Support\Responsable;
 
 class BanController extends Controller

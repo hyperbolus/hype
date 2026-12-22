@@ -3,7 +3,6 @@
 namespace App\Models\Content;
 
 use App\Models\System\User;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,8 +10,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Stencil extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'author_id',
         'name',

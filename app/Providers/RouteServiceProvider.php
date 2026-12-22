@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Hydrate;
-use App\Http\Controllers\MultisiteAuthController;
+use App\Http\Controllers\System\Auth\MultisiteAuthController;
 use App\Http\Middleware\PreventAccessFromAuxTenantDomain;
 use App\Http\Middleware\PreventAccessFromMainTenantDomain;
 use Illuminate\Cache\RateLimiting\Limit;

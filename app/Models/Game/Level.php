@@ -10,7 +10,6 @@ use App\Models\Content\Tag;
 use App\Models\Content\Video;
 use App\Traits\Sortable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -21,7 +20,6 @@ use Laravel\Scout\Searchable;
  */
 class Level extends Model
 {
-    use HasFactory;
     use Searchable;
     use Sortable;
 

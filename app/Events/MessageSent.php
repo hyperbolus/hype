@@ -2,7 +2,7 @@
 
 namespace App\Events;
 
-use App\Models\System\Message;
+use App\Models\Social\Message;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;

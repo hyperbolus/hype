@@ -5,17 +5,16 @@ namespace App\Models\System;
 use App\Enums\RelationshipType;
 use App\Enums\VisibilityType;
 use App\FilterBuilder;
-use App\Models\Connection;
 use App\Models\Content\Playlist;
 use App\Models\Content\Post;
 use App\Models\Content\Review;
 use App\Models\Content\Thread;
 use App\Models\Content\Video;
-use App\Models\Cosmetic;
 use App\Models\Game\Level;
 use App\Models\Game\LevelReplay;
-use App\Models\IP;
-use App\Models\Relationship;
+use App\Models\Social\Message;
+use App\Models\Social\ProfileComment;
+use App\Models\Social\Relationship;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
 use App\Traits\Sortable;
@@ -415,7 +414,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function linkedAccounts(): HasMany
     {
-        return $this->hasMany(\App\Models\LinkedAccount::class, 'user_id');
+        return $this->hasMany(\App\Models\System\LinkedAccount::class, 'user_id');
     }
 
     public function videos(): HasMany {

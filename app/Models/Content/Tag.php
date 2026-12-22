@@ -3,7 +3,6 @@
 namespace App\Models\Content;
 
 use App\Models\Game\Level;
-use App\Models\WikiPage;
 use App\Wiki;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

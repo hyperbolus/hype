@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Dashboards\Moderation;
 
 use App\Dashboards\ModerationDashboard;
 use App\Http\Controllers\Controller;
-use App\Models\IP;
+use App\Models\System\IP;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 

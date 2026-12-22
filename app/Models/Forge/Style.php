@@ -2,10 +2,9 @@
 
 namespace App\Models\Forge;
 
+use App\Models\Content\Media;
 use App\Models\Content\Tag;
-use App\Models\Media;
 use App\Models\System\User;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -15,8 +14,6 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
  */
 class Style extends Model
 {
-    use HasFactory;
-
     public function author(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
