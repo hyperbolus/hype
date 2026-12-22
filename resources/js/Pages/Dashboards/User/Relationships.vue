@@ -140,7 +140,7 @@ const sumRelationships = (page) => {
             <h2 class="font-bold mx-2">{{ relationship.heading }}</h2>
             <div class="y space-y-2 bg-ui-900 p-2 rounded-lg">
                 <span v-if="Object.keys(pages[page].list[relationship.type] ?? {}).length === 0" class="italic text-ui-500">{{ relationship.empty }}</span>
-                <div class="x space-x-2 justify-between items-center p-2 bg-ui-800 rounded-md" v-for="user in pages[page].list[relationship.type]">
+                <div class="x space-x-2 justify-between items-center p-2 bg-ui-800 rounded-md" v-for="user in pages[page].list[relationship.type]" :key="`${user.id}_${relationship.type}_${user.pivot.id}`">
                     <div class="x space-x-2 items-center">
                         <Avatar :user="user"/>
                         <Username :card="false" :user="user"/>
