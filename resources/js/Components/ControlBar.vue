@@ -62,7 +62,7 @@ const menu = ref([
         <Dropdown align="var" container-classes="origin-top-left -left-12 sm:origin-top-right md:right-0 md:left-auto min-w-[20rem]">
             <template #trigger>
                 <div class="relative">
-                    <span v-show="getUser().notifications.length > 0" class="absolute flex -top-0.5 -right-0.5 h-3 w-3">
+                    <span v-show="getUser().notifications.length + getUser().received_relationships_count > 0" class="absolute flex -top-0.5 -right-0.5 h-3 w-3">
                         <span class="animate-ping absolute inline-flex bg-blue-500 rounded-full h-full w-full opacity-75"></span>
                         <span class="inline-flex bg-blue-500 rounded-full h-3 w-3"></span>
                     </span>
@@ -71,6 +71,7 @@ const menu = ref([
             </template>
             <template #content>
                 <div @click.stop class="y rounded overflow-hidden text-sm cursor-auto">
+                    <Link :href="route('settings.relationships')" class="bg-ui-700 px-4 py-2 underline">{{ getUser().received_relationships_count }} Incoming Friend/Enemy Requests</Link>
                     <div class="bg-ui-700 px-4 py-2 font-bold">{{ getUser().notifications.length }} Unread Notifications</div>
                     <Link v-for="notification in getUser().notifications" :href="route('notifications.read', notification.id)" class="x items-center space-x-2 px-2 py-2 cursor-pointer hover:bg-ui-800">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="shrink-0 w-4 h-4">
@@ -87,7 +88,7 @@ const menu = ref([
             </template>
         </Dropdown>
         <Link class="relative" :href="route('inbox.index')">
-            <span v-show="getUser().messages > 0" class="absolute flex -top-0.5 -right-0.5 h-3 w-3">
+            <span v-show="getUser().unread_messages_count > 0" class="absolute flex -top-0.5 -right-0.5 h-3 w-3">
                 <span class="animate-ping absolute inline-flex bg-blue-500 rounded-full h-full w-full opacity-75"></span>
                 <span class="inline-flex bg-blue-500 rounded-full h-3 w-3"></span>
             </span>

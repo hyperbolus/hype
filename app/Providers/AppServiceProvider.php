@@ -48,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
                             }]);
                         },
                         'roles',
-                    ])->withCount(['unreadMessages']);
+                    ])->withCount(['unreadMessages', 'receivedRelationships']);
                 });
             }
         });
