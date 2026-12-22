@@ -2,8 +2,8 @@
 import Icon from "../../../Components/Icon.vue";
 import Input from "../../../Jetstream/Input.vue";
 import DashboardLayout from "../../../Layouts/DashboardLayout.vue";
-import {Link} from '@inertiajs/vue3';
-import {computed, onBeforeMount, ref} from "vue";
+import {useForm} from '@inertiajs/vue3';
+import {onBeforeMount, ref} from "vue";
 
 const props = defineProps({
     scripts: Object
@@ -37,6 +37,20 @@ const query = (script, method) => {
 
     return url;
 }
+
+const form = useForm({
+    'class': null,
+    'method': null,
+});
+
+const run = (classname, method) => {
+    form.class = classname;
+    form.method = method;
+    const url = route('system.scripts.run', classname + '::' + method) + '?' + query(classname, method);
+    form.post(url, {
+        preserveScroll: true,
+    });
+}
 </script>
 <template>
     <dashboard-layout>
@@ -61,12 +75,14 @@ const query = (script, method) => {
                     </label>
                 </div>
                 <div class="x space-x-2 items-center bg-ui-950 p-1.5 border-t border-ui-700 rounded-b-md">
-                    <Link :href="route('system.scripts.run', classname + '::' + method.name) + '?' + query(classname, method.name)" class="x items-center divide-x divide-ui-700 bg-ui-800 rounded">
-                        <div class="px-2 py-1">
-                            <Icon class="text-green-500" name="play"/>
-                        </div>
+                    <button @click="run(classname, method.name)" class="x items-center divide-x divide-ui-700 bg-ui-800 rounded">
+                        <span class="px-2 py-1">
+                            <Icon v-if="form.processing && classname === form.class && method.name === form.method" class="text-blue-500 animate-spin" name="arrow-path"/>
+                            <Icon v-else class="text-green-500" name="play"/>
+                        </span>
                         <span class="font-mono text-sm px-2 text-ui-500">{{ method.name }}()</span>
-                    </Link>
+                    </button>
+                    <span v-if="form.recentlySuccessful && classname === form.class && method.name === form.method" class="text-green-500">Done</span>
                 </div>
             </div>
         </div>

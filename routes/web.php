@@ -71,7 +71,7 @@ Route::group(['prefix' => '/system', 'middleware' => ['auth', 'verified', 'passw
     Route::get('/', [AdminHomeController::class, 'show'])->name('system.home');
 
     Route::get('/scripts', [\App\Http\Controllers\Dashboards\Admin\AdminScriptController::class, 'show'])->name('system.scripts');
-    Route::get('/script/{script}/run', [\App\Http\Controllers\Dashboards\Admin\AdminScriptController::class, '__invoke'])->name('system.scripts.run');
+    Route::post('/script/{script}/run', [\App\Http\Controllers\Dashboards\Admin\AdminScriptController::class, '__invoke'])->name('system.scripts.run');
 
     Route::get('/users', [AdminUserController::class, 'show'])->name('system.users');
     Route::post('/users', [AdminUserController::class, '__invoke']);
