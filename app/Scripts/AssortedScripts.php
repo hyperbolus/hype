@@ -31,6 +31,23 @@ class AssortedScripts
     }
 
     #[Script(
+        title: 'Notify User',
+        description: 'Sends a notification to one user',
+        permissions: ['role:admin'],
+    )]
+    public static function notify(
+        #[Script(title: 'User')]
+        int $id,
+        #[Script(title: 'Message')]
+        string $message,
+        #[Script(title: 'Link', description: 'URL when notification is clicked')]
+        ?string $link
+    ): void
+    {
+        Notification::send(User::findOrFail($id), new Announcement($message, $link));
+    }
+
+    #[Script(
         title: 'Set featured level',
         description: 'Set featured level. Please make sure level is added and has a banner.',
         permissions: ['role:admin', 'role:moderator'],
