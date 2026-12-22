@@ -399,6 +399,14 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withPivot(['id', 'type', 'category', 'accepted']);
     }
 
+    public function incomingRequests(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'relationships', 'to_id', 'from_id')
+            ->wherePivotIn('relationships.type', Relationship::$mutual)
+            ->wherePivot('relationships.accepted', null)
+            ->withPivot(['id', 'type', 'category', 'accepted']);
+    }
+
     public function relationships(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'relationships', 'from_id', 'to_id')
