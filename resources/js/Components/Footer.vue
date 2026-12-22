@@ -2,7 +2,6 @@
 import {Link} from '@inertiajs/vue3'
 import route from "ziggy-js";
 import Tooltip from "@/Components/Tooltip.vue";
-import Bomb from "@/Components/Bomb.vue";
 import {getGame, promptGDPR, siteName, togglePrefs} from "@/util.js";
 
 const game = getGame();
@@ -24,7 +23,6 @@ const game = getGame();
                 </div>
             </div>
         </div>
-        <Bomb class="bg-ui-950"/>
         <div class="x justify-center bg-ui-950 p-2 w-full text-sm text-ui-600">
             <div class="x justify-between lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl w-full">
                 <span>{{ siteName() }} &copy; {{ new Date().getFullYear() }}</span>

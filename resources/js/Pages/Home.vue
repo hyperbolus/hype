@@ -7,7 +7,6 @@ import route from "ziggy-js";
 import {Link} from "@inertiajs/vue3";
 import VideoLightbox from "@/Components/VideoLightbox.vue";
 import Dropdown from "@/Jetstream/Dropdown.vue";
-import Bomb from "@/Components/Bomb.vue";
 import Icon from "@/Components/Icon.vue";
 import LevelTicket from "@/Components/LevelTicket.vue";
 import LevelReview from "@/Components/LevelReview.vue";
@@ -36,8 +35,6 @@ const props = defineProps({
                     <Link :href="route('news')" class="button">More News</Link>
                 </div>
                 <NewsArticle v-if="frontpage_article" class="w-full" :article="frontpage_article"/>
-
-                <Bomb/>
 
                 <h2 v-if="frontpage_level" class="font-bold text-2xl">Featured Level</h2>
                 <div v-if="frontpage_level" class="rounded-lg bg-white border-2 border-white !mb-4 [box-shadow:#ffff_0_0_2px_0,#ffaf2b_0_0_15px_0px;]">
