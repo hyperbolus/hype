@@ -26,7 +26,7 @@ class Hydrate
             } catch (Exception $e) {
                 if ($level) return $level;
 
-                if ($abort) abort(400, 'Level could not be fetched');
+                abort_if($abort, 400, 'Level could not be fetched');
 
                 return null;
             }
@@ -35,7 +35,7 @@ class Hydrate
             if (count($batch) === 0) {
                 if ($level) return $level;
 
-                if ($abort) abort(400, 'Level could not be fetched');
+                abort_if($abort, 400, 'Level could not be fetched');
 
                 return null;
             } else {
@@ -126,7 +126,7 @@ class Hydrate
             $level->save();
 
             // re-fetch from database (w/ defaults and query)
-            $level = Level::find($level->id);
+            $level = Level::query()->find($level->id);
         }
 
         return $level;
@@ -139,9 +139,7 @@ class Hydrate
             $res = Http::get('https://gdbrowser.com/api/profile/' . $name)->json();
 
             if ($res == -1) {
-                if ($abort) {
-                    abort(400, 'Invalid User');
-                }
+                abort_if($abort, 400, 'Invalid User');
 
                 return null;
             }

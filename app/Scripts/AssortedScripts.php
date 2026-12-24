@@ -44,7 +44,7 @@ class AssortedScripts
         ?string $link
     ): void
     {
-        Notification::send(User::findOrFail($id), new Announcement($message, $link));
+        Notification::send(User::query()->findOrFail($id), new Announcement($message, $link));
     }
 
     #[Script(
@@ -95,7 +95,7 @@ class AssortedScripts
         string $user_id,
     ): void
     {
-        VerifyPremiumPatreon::check(User::findOrFail($user_id));
+        VerifyPremiumPatreon::check(User::query()->findOrFail($user_id));
     }
 
     #[Script(
@@ -114,7 +114,7 @@ class AssortedScripts
         bool $hidden = false,
     ): void
     {
-        $user = User::findOrFail($user_id);
+        $user = User::query()->findOrFail($user_id);
 
         if (!$user) return;
 

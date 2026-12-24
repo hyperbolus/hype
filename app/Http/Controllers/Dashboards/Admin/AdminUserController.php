@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
-use function redirect;
 
 class AdminUserController extends Controller
 {
@@ -18,12 +17,12 @@ class AdminUserController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $response = redirect()->back();
+        $response = back();
 
         switch ($request->string('action')) {
             case 'impersonate':
                 $request->user()->impersonate(User::query()->find(request('user')));
-                $response = redirect()->route('home');
+                $response = to_route('home');
                 break;
             case 'create':
                 $user = new User();

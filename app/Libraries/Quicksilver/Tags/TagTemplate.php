@@ -10,7 +10,6 @@ use Liquid\Document;
 use Liquid\FileSystem;
 use Liquid\LiquidException;
 use Liquid\Template;
-use Str;
 
 class TagTemplate extends AbstractTag
 {
@@ -22,7 +21,7 @@ class TagTemplate extends AbstractTag
 
     public function __construct(string $markup, array &$tokens, ?FileSystem $fileSystem = null)
     {
-        preg_match_all('/^"(.*?)"\s+(?:\((.*)\))?$/', Str::trim($markup), $matches);
+        preg_match_all('/^"(.*?)"\s+(?:\((.*)\))?$/', \Illuminate\Support\Str::trim($markup), $matches);
 
         $this->templateName = $matches[1][0] ?? '';
         $this->parameterString = $matches[2][0] ?? '';

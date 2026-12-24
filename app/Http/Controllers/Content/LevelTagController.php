@@ -26,7 +26,7 @@ class LevelTagController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'tag' => 'required',
+            'tag' => ['required'],
         ]);
 
         $tag = new Tag();

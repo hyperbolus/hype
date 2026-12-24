@@ -25,7 +25,7 @@ class DashboardController extends Controller
         switch ($request->string('action')) {
             case 'update password':
                 $request->validate([
-                    'current_password' => 'current_password',
+                    'current_password' => ['current_password'],
                     'new_password' => ['required', 'confirmed', 'min:8'],
                 ]);
                 $user->password = Hash::make($request->input('new_password'));
@@ -48,7 +48,7 @@ class DashboardController extends Controller
 
                 $request->validate([
                     'name' => ['required', 'string', 'min:3', 'max:24', 'unique:users', 'regex:/^[a-zA-Z0-9_]*$/', new AllowedUserNamespace],
-                    'password' => 'current_password',
+                    'password' => ['current_password'],
                 ]);
 
                 $user->changeName($request->string('name'), changer: $user->id);
@@ -56,8 +56,8 @@ class DashboardController extends Controller
                 break;
             case 'update email':
                 $request->validate([
-                    'email' => 'required|string|email|max:255|unique:users',
-                    'password' => 'current_password',
+                    'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                    'password' => ['current_password'],
                 ]);
                 $user->email = $request->input('email');
                 $user->email_verified_at = null;
@@ -65,7 +65,7 @@ class DashboardController extends Controller
 
                 $user->sendEmailVerificationNotification();
 
-                return redirect()->route('auth::verification.notice');
+                return to_route('auth::verification.notice');
 
                 break;
         }

@@ -13,11 +13,11 @@ class ProfileCommentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'body' => 'required|max:200',
-            'user_id' => 'required|exists:App\Models\System\User,id'
+            'body' => ['required', 'max:200'],
+            'user_id' => ['required', 'exists:App\Models\System\User,id']
         ]);
 
-        if ($request->user()->isBlockedBy($request->integer('user_id'))) abort(403, 'This user has blocked you');
+        abort_if($request->user()->isBlockedBy($request->integer('user_id')), 403, 'This user has blocked you');
 
         $comment = new ProfileComment();
         $comment->user_id = $request->integer('user_id');
@@ -25,7 +25,7 @@ class ProfileCommentController extends Controller
         $comment->body = $request->string('body');
         $comment->save();
 
-        return redirect()->back();
+        return back();
     }
 
     public function update(Request $request, ProfileComment $profileComment)

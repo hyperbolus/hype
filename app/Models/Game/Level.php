@@ -104,7 +104,7 @@ class Level extends Model
 
     public function replays(): HasMany
     {
-        return $this->hasMany(LevelReplay::class, 'level_id')->orderBy('approved_at', 'DESC');
+        return $this->hasMany(LevelReplay::class, 'level_id')->latest('approved_at');
     }
 
     public function approvedReplays(): HasMany

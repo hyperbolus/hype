@@ -16,6 +16,7 @@ class Script {
      * @param string|null $description
      * @param string[] $rules
      * @param string[] $permissions
+     * @param bool $singleInstance
      */
     public function __construct(
         public ?string $title = null,
@@ -116,14 +117,14 @@ class Script {
      */
     public static function parse(string $script): array
     {
-        if (!Str::contains($script, '::')) abort(400, 'Invalid script');
+        abort_unless(Str::contains($script, '::'), 400, 'Invalid script');
 
         $class = Script::getNamespace() . Str::before($script, '::');
         $method = Str::after($script, '::');
 
-        if (!class_exists($class)) abort(400, 'Script class ' . $class . ' does not exist');
-        if (!method_exists($class, $method)) abort(400, 'Class does not contain method ' . $method);
-        if (!is_callable($class . '::' . $method)) abort(400, 'Class method ' . $method . ' is not callable');
+        abort_unless(class_exists($class), 400, 'Script class ' . $class . ' does not exist');
+        abort_unless(method_exists($class, $method), 400, 'Class does not contain method ' . $method);
+        abort_unless(is_callable($class . '::' . $method), 400, 'Class method ' . $method . ' is not callable');
 
         return [
             'class' => $class,
@@ -140,7 +141,7 @@ class Script {
 
         $validator = Validator::make($parameters, static::parameterValidator(new ReflectionMethod($class, $method)));
 
-        if ($validator->fails()) abort(400, 'Invalid parameters');
+        abort_if($validator->fails(), 400, 'Invalid parameters');
 
         $class::$method(...$validator->validated());
     }

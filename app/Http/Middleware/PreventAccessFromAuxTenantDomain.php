@@ -16,7 +16,7 @@ class PreventAccessFromAuxTenantDomain
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->getHost() !== Hype::getTenantMainDomain()->domain) abort(404);
+        abort_if($request->getHost() !== Hype::getTenantMainDomain()->domain, 404);
 
         return $next($request);
     }

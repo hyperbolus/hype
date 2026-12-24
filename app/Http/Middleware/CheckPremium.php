@@ -6,7 +6,6 @@ use App\Actions\VerifyPremiumPatreon;
 use App\Models\System\User;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class CheckPremium
 {
@@ -26,7 +25,7 @@ class CheckPremium
              */
             $user = auth()->user();
 
-            if ($user->premium_expires_at !== null && $user->premium_expires_at < Carbon::now()) VerifyPremiumPatreon::check($user);
+            if ($user->premium_expires_at !== null && $user->premium_expires_at < \Illuminate\Support\Facades\Date::now()) VerifyPremiumPatreon::check($user);
         }
     }
 }

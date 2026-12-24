@@ -9,7 +9,6 @@ use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use function redirect;
 
 class AdminSettingController extends Controller
 {
@@ -18,11 +17,11 @@ class AdminSettingController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $response = redirect()->back();
+        $response = back();
         switch ($request->string('action')) {
             case 'update':
                 $request->user()->impersonate(User::query()->find(request('user')));
-                $response = redirect()->route('home');
+                $response = to_route('home');
                 break;
             case 'create':
                 $setting = new Setting();

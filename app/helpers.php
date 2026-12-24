@@ -5,11 +5,11 @@ use Illuminate\Validation\ValidationException;
 if (! function_exists('cacheOr')) {
     function cacheOr(string $key, callable $default, $ttl = null): mixed
     {
-        $value = Cache::get($key);
+        $value = \Illuminate\Support\Facades\Cache::get($key);
 
         if ($value === null) {
             $value = $default();
-            Cache::put($key, $value, $ttl);
+            \Illuminate\Support\Facades\Cache::put($key, $value, $ttl);
         }
 
         return $value;
@@ -80,7 +80,7 @@ if (! function_exists('clamp')) {
 if (! function_exists('clampRange')) {
     function clampRange(string $range, $min, $max, bool $string = false): string|array
     {
-        if (\Str::doesntContain($range, '-')) $range = $min . '-' . $max;
+        if (\Illuminate\Support\Str::doesntContain($range, '-')) $range = $min . '-' . $max;
 
         $range = explode('-', $range);
         sort($range);

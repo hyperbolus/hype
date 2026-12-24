@@ -51,7 +51,7 @@ class ReviewController extends Controller
     {
         $level = Hydrate::level($request->integer('level'));
 
-        if (!$level) abort(500, 'Could not fetch level');
+        abort_if(!$level, 500, 'Could not fetch level');
 
         $hasRating = $request->filled('rating_gameplay') || $request->filled('rating_visuals') || $request->filled('rating_overall');
 
@@ -83,7 +83,7 @@ class ReviewController extends Controller
         CalculateRatings::level($level);
         CalculateRatings::rankings(true);
 
-        return redirect()->route('levels.show', $level);
+        return to_route('levels.show', $level);
     }
 
     public function show(Review $review)

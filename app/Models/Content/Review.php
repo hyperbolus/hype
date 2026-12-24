@@ -132,7 +132,7 @@ class Review extends Model
         return $this->belongsTo(Level::class, 'level_id')->withCount(['reviews']);
     }
 
-    public function scopeWithReview(Builder $q) {
+    protected function scopeWithReview(Builder $q) {
         $q->whereNotNull('review')->whereNot('review', '');
     }
 }

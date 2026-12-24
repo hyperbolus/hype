@@ -17,7 +17,7 @@ class UserController extends Controller
     public function index(): Responsable
     {
         return page('Users/Index', [
-            'users' => sorting(User::profile()->withCount('reviews'))
+            'users' => sorting(User::query()->profile()->withCount('reviews'))
                 ->where('created_at', '<', now()->subDay())
                 ->paginatorOptions(18, 1, 18 * 2)
                 ->paginate(),
@@ -35,7 +35,7 @@ class UserController extends Controller
             default => null,
         };
 
-        if (!$q) abort(404);
+        abort_unless($q, 404);
 
         $visibility = $user->getAttribute($type . '_visibility');
 
@@ -43,7 +43,7 @@ class UserController extends Controller
             if ($visibility === 0 || $visibility === 3) {
                 abort(403);
             } else if ($user->getAttribute($type . '_visibility') === 2) {
-                if (!(auth()->check() && $user->hasRelationshipTo(auth()->user(), RelationshipType::Friend))) abort(403);
+                abort_unless(auth()->check() && $user->hasRelationshipTo(auth()->user(), RelationshipType::Friend), 403);
             }
         }
 

@@ -42,13 +42,13 @@ class StencilController extends Controller
             'object_string' => ['required']
         ]);
 
-        $stencil = Stencil::create([
+        $stencil = Stencil::query()->create([
             ...$attributes,
             'format' => 'obj[;]',
             'author_id' => $request->user()->id,
         ]);
 
-        return redirect()->route('stencils.show', $stencil->id);
+        return to_route('stencils.show', $stencil->id);
     }
 
     public function show(Stencil $stencil): Responsable

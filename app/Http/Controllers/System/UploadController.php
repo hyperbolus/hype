@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\JsonResponse;
 use Pion\Laravel\ChunkUpload\Exceptions\UploadFailedException;
-use Storage;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Pion\Laravel\ChunkUpload\Exceptions\UploadMissingFileException;
@@ -19,8 +18,9 @@ class UploadController extends BaseController
      *
      * @param Request $request
      *
-     * @throws UploadMissingFileException
+     * @return false
      * @throws UploadFailedException
+     * @throws \Throwable
      */
     public function upload(Request $request) {
         return false;
@@ -29,9 +29,7 @@ class UploadController extends BaseController
         $receiver = new FileReceiver("file", $request, HandlerFactory::classFromRequest($request));
 
         // check if the upload is success, throw exception or return response you need
-        if ($receiver->isUploaded() === false) {
-            throw new UploadMissingFileException();
-        }
+        throw_if($receiver->isUploaded() === false, UploadMissingFileException::class);
 
         // receive the file
         $save = $receiver->receive();
@@ -65,7 +63,7 @@ class UploadController extends BaseController
     {
         $fileName = $this->createFilename($file);
 
-        $disk = Storage::disk('s3');
+        $disk = \Illuminate\Support\Facades\Storage::disk('s3');
         // It's better to use streaming Streaming (laravel 5.4+)
         $disk->putFileAs('photos', $file, $fileName);
 
@@ -74,7 +72,7 @@ class UploadController extends BaseController
         $mime = str_replace('/', '-', $file->getMimeType());
 
         // We need to delete the file when uploaded to s3
-        unlink($file->getPathname());
+        \Illuminate\Support\Facades\File::delete($file->getPathname());
 
         return response()->json([
             'path' => $disk->url($fileName),

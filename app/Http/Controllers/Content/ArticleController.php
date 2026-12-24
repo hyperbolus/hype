@@ -76,7 +76,7 @@ class ArticleController extends Controller
             $article->save();
         }
 
-        return redirect()->route('articles.show', $article->slug);
+        return to_route('articles.show', $article->slug);
     }
 
     public function show(Article $article): Responsable

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\System;
 
-use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
 use App\Models\Social\Message;
 use App\Models\System\User;
@@ -17,7 +16,7 @@ class MessageController extends Controller
     {
         $id = $request->user()->id;
 
-        if ($id === $user?->id) abort(400);
+        abort_if($id === $user?->id, 400);
 
         $messages = [];
 
@@ -37,8 +36,7 @@ class MessageController extends Controller
 
         $conversations = Message::query()
             ->from('messages AS t1')
-            ->whereRaw("(sender_id = {$id} OR recipient_id = {$id}) AND created_at = ( SELECT MAX(created_at) FROM messages AS t2 WHERE t1.a = t2.a AND t1.b = t2.b LIMIT 1 )")
-            ->orderByDesc('created_at')
+            ->whereRaw("(sender_id = {$id} OR recipient_id = {$id}) AND created_at = ( SELECT MAX(created_at) FROM messages AS t2 WHERE t1.a = t2.a AND t1.b = t2.b LIMIT 1 )")->latest()
             ->with(['sender', 'recipient'])
             ->paginate(25, ['*'], 'inbox_page')
             ->withPath(route('inbox.index'));
@@ -70,7 +68,7 @@ class MessageController extends Controller
     {
         $validator = Validator::make($request->input(), [
             'recipient_id' => 'required|exists:users,id|not_in:'.$request->user()->id,
-            'body' => 'required',
+            'body' => ['required'],
         ]);
 
         $validator->setAttributeNames([
@@ -80,9 +78,9 @@ class MessageController extends Controller
 
         $validator->validate();
 
-        if ($request->user()->isBlockedBy($request->integer('recipient_id'))) abort(403, 'user has blocked you');
+        abort_if($request->user()->isBlockedBy($request->integer('recipient_id')), 403, 'user has blocked you');
 
-        if ($request->user()->id === $request->integer('recipient_id')) abort(400);
+        abort_if($request->user()->id === $request->integer('recipient_id'), 400);
 
         $msg = new Message();
         $msg->sender_id = $request->user()->id;
@@ -90,8 +88,8 @@ class MessageController extends Controller
         $msg->body = $request->string('body');
         $msg->save();
 
-        MessageSent::dispatch($request->integer('recipient_id'), $msg);
-        MessageSent::dispatch($request->user()->id, $msg);
+        event(new \App\Events\MessageSent($request->integer('recipient_id'), $msg));
+        event(new \App\Events\MessageSent($request->user()->id, $msg));
 
         return response('', 200);
     }
@@ -103,7 +101,7 @@ class MessageController extends Controller
 
     public function destroy(Request $request, Message $message)
     {
-        if ($message->sender_id !== $request->user()->id) abort(403);
+        abort_if($message->sender_id !== $request->user()->id, 403);
 
         $message->delete();
 

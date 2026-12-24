@@ -101,7 +101,7 @@ class HandleInertiaRequests extends Middleware
                 }
 
                 return array_merge($user->itsMe()->toArray(), [
-                    'impersonating' => app('impersonate')->isImpersonating(),
+                    'impersonating' => resolve('impersonate')->isImpersonating(),
                     'roles' => $user->roles->pluck('name')->toArray(),
                     'relationships' => $user->relationships->groupBy(function ($relationship) {
                         return $relationship->pivot->type;
@@ -118,7 +118,7 @@ class HandleInertiaRequests extends Middleware
             },
             'errors' => [],
             'errorBags' => function () {
-                return collect(optional(Session::get('errors'))->getBags() ?: [])->mapWithKeys(function ($bag, $key) {
+                return collect(Session::get('errors')?->getBags() ?: [])->mapWithKeys(function ($bag, $key) {
                     return [$key => $bag->messages()];
                 })->all();
             },

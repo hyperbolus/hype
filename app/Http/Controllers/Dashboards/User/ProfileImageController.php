@@ -88,7 +88,7 @@ class ProfileImageController extends Controller
         $user->setAttribute($key, config('app.storage_url') . $path);
         $user->save();
 
-        return redirect()->route('settings.profile');
+        return to_route('settings.profile');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -110,6 +110,6 @@ class ProfileImageController extends Controller
         $user->setAttribute($key, null);
         $user->save();
 
-        return redirect()->route('settings.profile');
+        return to_route('settings.profile');
     }
 }

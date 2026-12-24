@@ -34,7 +34,7 @@ Route::get('/tags', [\App\Http\Controllers\System\SearchController::class, 'tags
 Route::get('/level/{id}', function ($id) {
     $level = \App\Actions\Hydrate::level($id);
 
-    if (!$level) abort(404);
+    abort_if(!$level, 404);
 
     $level->load(['tags'])->loadCount(['reviews']);
     $level->tags->map(function (\App\Models\Content\Tag $tag) {
@@ -49,13 +49,13 @@ Route::get('/level/{id}', function ($id) {
 
 Route::post('/webhooks/patreon', function (Request $request) {
     // Verify webhook comes from Patreon
-    if (hash_hmac('md5', $request->getContent(), config('services.patreon.webhook_secret')) !== $request->header('X-Patreon-Signature')) abort(403);
+    abort_if(hash_hmac('md5', $request->getContent(), config('services.patreon.webhook_secret')) !== $request->header('X-Patreon-Signature'), 403);
 
     if ($request->header('X-Patreon-Event') === 'members:pledge:create') {
         $account = \App\Models\System\LinkedAccount::query()->where('account_id', $request->json('relationships.user.data.id'))->first();
 
         // if the account doesn't come up that's fine, this member hasn't linked their Patreon to Hype
-        if ($account) \App\Actions\VerifyPremiumPatreon::check(\App\Models\System\User::find($account->user_id));
+        if ($account) \App\Actions\VerifyPremiumPatreon::check(\App\Models\System\User::query()->find($account->user_id));
     }
 
     return response('OK', 200);
@@ -189,7 +189,7 @@ Route::get('chkdsk', function () {
     // todo: other disks potentially
     if (request()->string('disk')->toString() !== 'contabo-usc1') return response('storage disk not found', 404);
 
-    return redirect(Storage::disk('contabo')->temporaryUrl('hello.txt', now()->addWeek()));
+    return redirect(\Illuminate\Support\Facades\Storage::disk('contabo')->temporaryUrl('hello.txt', now()->addWeek()));
 });
 
 $fix_style = function (\App\Models\Forge\Style $style) {
@@ -201,7 +201,7 @@ $fix_style = function (\App\Models\Forge\Style $style) {
     $files = $style->files->transform(function (\App\Models\Content\Media $file, int $key) use (&$sizes) {
         $sizes[$file->collection] = $key;
         $file->makeHidden(['owner_id', 'owner_type']);
-        $file->setAttribute('url', Storage::disk('contabo')->temporaryUrl($file->path, now()->addHour()));
+        $file->setAttribute('url', \Illuminate\Support\Facades\Storage::disk('contabo')->temporaryUrl($file->path, now()->addHour()));
         return $file;
     });
     $style->setAttribute('sizes', $sizes);

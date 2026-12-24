@@ -27,7 +27,7 @@ class ModerationBanController extends Controller
         ]);
 
         $user = User::query()->where('id', $request->integer('user_id'))->first();
-        if (!$user) abort(404);
+        abort_if(!$user, 404);
         $user->banned_at = now();
         $user->save();
 

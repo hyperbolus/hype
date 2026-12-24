@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Models\System\User;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class UserActivity
 {
@@ -29,7 +28,7 @@ class UserActivity
                 $user->time_online = $user->time_online + $user->last_seen->diffInSeconds();
             }
 
-            $user->last_seen = Carbon::now();
+            $user->last_seen = \Illuminate\Support\Facades\Date::now();
             $user->timestamps = false;
             $user->save();
         }

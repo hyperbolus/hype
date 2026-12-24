@@ -72,9 +72,9 @@ class ModerationReportController extends Controller
         ]);
 
         $request->validate([
-            'subject' => 'required',
-            'details' => 'required',
-            'url' => 'required',
+            'subject' => ['required'],
+            'details' => ['required'],
+            'url' => ['required'],
             'reason_id' => [
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (!array_key_exists($value, config('hyperbolus.report_reasons'))) {

@@ -53,7 +53,7 @@ class Forum extends Model
 
     public function threads(): HasMany
     {
-        return $this->hasMany(Thread::class, 'forum_id')->orderByDesc('last_activity_at');
+        return $this->hasMany(Thread::class, 'forum_id')->latest('last_activity_at');
     }
 
     public function posts(): HasMany

@@ -35,7 +35,7 @@ class VideoController extends Controller
         $video->level_id = $request->integer('level_id');
         $video->save();
 
-        return redirect()->route('levels.show', $request->integer('level_id'));
+        return to_route('levels.show', $request->integer('level_id'));
     }
 
     public function show(Video $video)

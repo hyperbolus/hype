@@ -39,16 +39,16 @@ class PlaylistController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => 'required|max:64',
-            'description' => 'max:255'
+            'title' => ['required', 'max:64'],
+            'description' => ['max:255']
         ]);
 
-        $playlist = Playlist::create([
+        $playlist = Playlist::query()->create([
             ...$validated,
             'owner_id' => $request->user()->id
         ]);
 
-        return redirect()->route('playlists.show', $playlist);
+        return to_route('playlists.show', $playlist);
     }
 
     public function show(Request $request, Playlist $playlist): Responsable
@@ -94,8 +94,8 @@ class PlaylistController extends Controller
         $this->authorize('edit', $playlist);
 
         $validated = $request->validate([
-            'title' => 'required|max:64',
-            'description' => 'max:255',
+            'title' => ['required', 'max:64'],
+            'description' => ['max:255'],
             'visibility' => [Rule::in(['public', 'unlisted', 'private'])],
             'collaboration' => [Rule::in('public', 'invite', 'none')],
             'attribution' => [Rule::in('shown', 'others', 'hidden')],

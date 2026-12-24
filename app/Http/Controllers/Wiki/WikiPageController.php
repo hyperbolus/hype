@@ -71,7 +71,7 @@ class WikiPageController extends Controller
             'redirect' => $redirect,
         ] = Wiki::parsePath($path);
 
-        if ($redirect) return redirect()->route($routePrefix . 'wiki', $redirect);
+        if ($redirect) return to_route($routePrefix . 'wiki', $redirect);
 
         // Special pages aren't fetched from the database, they have their own controllers
         if ($namespace === 'Special') {

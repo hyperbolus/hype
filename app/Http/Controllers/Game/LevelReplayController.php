@@ -40,7 +40,7 @@ class LevelReplayController extends Controller
             $replays->where('level_id', '=', $request->integer('level_id'));
         }
 
-        $replays = $replays->orderBy('created_at', 'DESC')
+        $replays = $replays->latest()
             ->paginate()
             ->withQueryString()
             ->through(function (LevelReplay $replay) {
@@ -104,7 +104,7 @@ class LevelReplayController extends Controller
         $file->owner_type = 41;
         $file->save();
 
-        return redirect()->route('levels.show', $level->id);
+        return to_route('levels.show', $level->id);
     }
 
     /**

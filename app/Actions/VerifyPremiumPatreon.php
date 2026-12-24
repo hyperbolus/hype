@@ -9,7 +9,6 @@ use Exception;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 
 class VerifyPremiumPatreon
@@ -28,7 +27,7 @@ class VerifyPremiumPatreon
         if (!$account) return null;
 
         // check if token expired. if so grab a new one
-        if ($account->expires_at->subHour() < Carbon::now()) {
+        if ($account->expires_at->subHour() < \Illuminate\Support\Facades\Date::now()) {
             // Attempt to refresh
             if (!static::refresh($account)) {
                 // If fails unlink
@@ -115,7 +114,7 @@ class VerifyPremiumPatreon
         // When this gets checked we should be in a grace period, hopefully enough time for payment to go through?
         if ($res->json('data.attributes.last_charge_status') === 'Paid') {
             $user->premium_started_at = $res->json('data.attributes.pledge_relationship_start');
-            $user->premium_expires_at = Carbon::parse($res->json('data.attributes.next_charge_date'))->addDay(); // grace period
+            $user->premium_expires_at = \Illuminate\Support\Facades\Date::parse($res->json('data.attributes.next_charge_date'))->addDay(); // grace period
             $user->save();
         } else {
             return static::clear($user);
@@ -165,7 +164,7 @@ class VerifyPremiumPatreon
             if ($res->getStatusCode() === 200) {
                 $account->token = $res->json('access_token');
                 $account->refresh_token = $res->json('refresh_token');
-                $account->expires_at = Carbon::now()->addSeconds($res->json('expires_in'));
+                $account->expires_at = \Illuminate\Support\Facades\Date::now()->addSeconds($res->json('expires_in'));
 
                 $account->save();
 

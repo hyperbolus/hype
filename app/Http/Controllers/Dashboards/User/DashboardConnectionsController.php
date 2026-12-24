@@ -21,7 +21,7 @@ class DashboardConnectionsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'action' => 'required'
+            'action' => ['required']
         ]);
 
         /**
@@ -31,15 +31,15 @@ class DashboardConnectionsController extends Controller
         switch ($request->string('action')) {
             case 'generate code':
                 $request->validate([
-                    'username' => 'required'
+                    'username' => ['required']
                 ]);
 
                 Cache::put('gd:link:' . $request->user()->id . ',' . $request->string('username'), '');
                 break;
             case 'check messages':
                 $request->validate([
-                    'email' => 'required|string|email|max:255|unique:users',
-                    'password' => 'current_password',
+                    'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                    'password' => ['current_password'],
                 ]);
                 $user->email = $request->input('email');
                 $user->save();

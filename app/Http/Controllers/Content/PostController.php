@@ -23,7 +23,7 @@ class PostController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'body' => 'required|min:20',
+            'body' => ['required', 'min:20'],
         ]);
 
         /**
@@ -53,17 +53,17 @@ class PostController extends Controller
             ->whereNot('subscriber_id', '=', $request->user()->id)
             ->where('subscriptions.email', '=', false)
             ->get();
-        Notification::send($subscribers, new ThreadReplied($thread, $post, $request->user(), false));
+        \Illuminate\Support\Facades\Notification::send($subscribers, new ThreadReplied($thread, $post, $request->user(), false));
 
         $subscribers = $thread->subscribers()
             ->whereNot('subscriber_id', '=', $request->user()->id)
             ->where('subscriptions.email', '=', true)
             ->get();
-        Notification::send($subscribers, new ThreadReplied($thread, $post, $request->user(), true));
+        \Illuminate\Support\Facades\Notification::send($subscribers, new ThreadReplied($thread, $post, $request->user(), true));
 
         // TODO: (partial) duplicate from ThreadController, maybe move somewhere else?
         if ($request->boolean('watch')) {
-            Subscription::updateOrCreate([
+            Subscription::query()->updateOrCreate([
                 'subscriber_id' => $request->user()->id,
                 'subscribable_id' => $thread->id,
                 'subscribable_type' => $thread->getMorphClass(),
@@ -125,19 +125,19 @@ class PostController extends Controller
         $this->authorize($post);
 
         $request->validate([
-            'body' => 'required|min:20',
+            'body' => ['required', 'min:20'],
         ]);
         $post->signature = $request->boolean('signature');
         $post->body = $request->string('body');
         $post->save();
 
-        return redirect()->route('posts.show', $post->id);
+        return to_route('posts.show', $post->id);
     }
 
     public function destroy(Request $request, Post $post)
     {
         $request->validate([
-            'user_id' => '',
+            'user_id' => [''],
         ]);
     }
 }

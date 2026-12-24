@@ -49,7 +49,7 @@ class Statistics
         if (!is_array($models)) $models = [$models];
 
         // get the cache names
-        $keys = array_map(fn ($model) => 'statistics:' . app($model)->getTable(), $models);
+        $keys = array_map(fn ($model) => 'statistics:' . resolve($model)->getTable(), $models);
 
         // fetch all at once, misses will be null
         $values = Cache::many(array_values($keys));

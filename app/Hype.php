@@ -4,7 +4,6 @@ namespace App;
 
 use App\Models\Site;
 use App\Rules\Password;
-use Illuminate\Support\Str;
 use Imagick;
 use ImagickDraw;
 use ImagickPixel;

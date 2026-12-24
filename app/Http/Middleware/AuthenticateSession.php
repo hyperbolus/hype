@@ -16,6 +16,6 @@ class AuthenticateSession extends BaseAuthenticateSession
      */
     protected function guard(): Guard|Factory
     {
-        return app(StatefulGuard::class);
+        return resolve(StatefulGuard::class);
     }
 }

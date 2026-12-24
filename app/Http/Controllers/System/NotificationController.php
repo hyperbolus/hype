@@ -16,9 +16,7 @@ class NotificationController extends Controller
         $user = $request->user();
         $notification = $user->notifications()->where('id', $id)->first();
 
-        if (!$notification) {
-            abort(404);
-        }
+        abort_unless($notification, 404);
 
         $notification->markAsRead();
 

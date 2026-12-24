@@ -25,7 +25,7 @@ class ReactionController extends Controller
             $reaction->save();
         }
 
-        return redirect()->back();
+        return back();
     }
 
     public function edit(Reaction $postLike)

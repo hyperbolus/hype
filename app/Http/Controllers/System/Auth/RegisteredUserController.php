@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
         $invite = '';
         $user = null;
         if (request()->has('invite')) {
-            $user = User::find(request()->integer('invite'));
+            $user = User::query()->find(request()->integer('invite'));
             if ($user !== null) {
                 $invite = "\n\nYou've been invited by " . $user->name;
             }
@@ -92,7 +92,7 @@ class RegisteredUserController extends Controller
         if ($request->has('referrer_id')) $referrer_id = $request->integer('referrer_id');
         // TODO: check referrer exists
 
-        $user = User::create([
+        $user = User::query()->create([
             'email' => request('email'),
             'name' => request('name'),
             'password' => Hash::make(request('password')),

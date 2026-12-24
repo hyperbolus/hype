@@ -39,7 +39,7 @@ class Luna {
                 $this->log[] = $string;
             },
             'error' => function ($message) {
-                if (App::hasDebugModeEnabled()) throw new LuaSandboxRuntimeError($message);
+                throw_if(App::hasDebugModeEnabled(), LuaSandboxRuntimeError::class, $message);
             },
             'dd' => function (...$data) {
                 if (App::hasDebugModeEnabled()) dd($data);

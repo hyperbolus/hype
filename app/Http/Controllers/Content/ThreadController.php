@@ -36,9 +36,9 @@ class ThreadController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'title' => 'required',
-            'forum_id' => 'required|exists:forums,id',
-            'post.body' => 'required',
+            'title' => ['required'],
+            'forum_id' => ['required', 'exists:forums,id'],
+            'post.body' => ['required'],
         ]);
 
         $forum = Forum::query()->find($request->integer('forum_id'));
@@ -63,14 +63,14 @@ class ThreadController extends Controller
         $post->body = $request->string('post.body');
         $post->save();
 
-        Subscription::create([
+        Subscription::query()->create([
             'subscriber_id' => $request->user()->id,
             'subscribable_id' => $thread->getMorphClass(),
             'subscribable_type' => $thread->id,
             'email' => $request->has('watch_email') ? $request->boolean('watch_email') : null,
         ]);
 
-        return redirect()->route('threads.show', $thread);
+        return to_route('threads.show', $thread);
     }
 
     public function show(Request $request, Thread $thread): Response
@@ -128,12 +128,12 @@ class ThreadController extends Controller
 
         //TODO: thread bump without manual post?
         $request->validate([
-            'title' => 'required|min:5',
+            'title' => ['required', 'min:5'],
         ]);
         $thread->title = $request->string('title');
         $thread->save();
 
-        return redirect()->route('threads.show', $thread);
+        return to_route('threads.show', $thread);
     }
 
     /**

@@ -12,7 +12,7 @@ abstract class Dashboard
 
     public static function page(string $route, array $props = []): PageBuilder
     {
-        if (!array_key_exists($route, static::$links)) abort(500, 'The ' . static::$title . ' dashboard does not contain the route ' . $route);
+        abort_unless(array_key_exists($route, static::$links), 500, 'The ' . static::$title . ' dashboard does not contain the route ' . $route);
 
         $current = static::$links[$route];
 

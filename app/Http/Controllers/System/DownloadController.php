@@ -15,7 +15,7 @@ class DownloadController extends Controller
         $hashids = new Hashids(bin2hex(Crypt::getKey()), 8);
         $result = $hashids->decode($id);
 
-        if (!$result) abort(400);
+        abort_if(!$result, 400);
 
         $media = Media::query()->findOrFail($result[0]);
 

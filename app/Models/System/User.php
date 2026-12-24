@@ -323,7 +323,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // <editor-fold desc="Scopes">
 
-    public function scopeProfile(Builder $query): void
+    protected function scopeProfile(Builder $query): void
     {
         $query->select(['id', 'name', 'primary_group_id', 'created_at', 'last_seen', 'time_online', 'pronouns', 'avatar_url', 'banner_url', 'reputation', 'credits', 'banned_at']);
     }

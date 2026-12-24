@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System\Auth;
 
 use App\Hype;
 use function back;
-use function config;
 use function event;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\PasswordBroker;
@@ -68,9 +67,9 @@ class NewPasswordController extends Controller
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
-            'password' => 'required',
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required'],
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we

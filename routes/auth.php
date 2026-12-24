@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/auth/migrate', function (Request $request) {
     // Generate a temporary token to identify the session a user wishes to migrate across domains
-    $token = Str::random(40);
+    $token = \Illuminate\Support\Str::random(40);
     // Use very short-lived expirations to deter session thieves
     $ttl = 15;
 
@@ -52,7 +52,7 @@ Route::get('/auth/migrate', function (Request $request) {
 
     // Sign URL to prevent tampering
     // TODO: Support other destinations (gdps, spy, profile, etc.)
-    return redirect(URL::temporarySignedRoute('wiki$auth::recapture', now()->addSeconds($ttl), [
+    return redirect(\Illuminate\Support\Facades\URL::temporarySignedRoute('wiki$auth::recapture', now()->addSeconds($ttl), [
         'token' => $token,
     ]));
 })->name('auth::migrate')->middleware(['auth', 'throttle:3,1']);
@@ -122,11 +122,11 @@ Route::get('/auth/callback/patreon', function (Request $request) {
     $account->save();
 
     // If the linked account changed hands then revoke the old user's premium if applicable
-    if ($oldOwner !== null) \App\Actions\VerifyPremiumPatreon::check(\App\Models\System\User::find($oldOwner));
+    if ($oldOwner !== null) \App\Actions\VerifyPremiumPatreon::check(\App\Models\System\User::query()->find($oldOwner));
 
     \App\Actions\VerifyPremiumPatreon::check($request->user());
 
-    return redirect()->route('settings.connections');
+    return to_route('settings.connections');
 })->middleware(['auth', 'verified']);
 
 Route::name('auth::')->group(function () {

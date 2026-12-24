@@ -47,7 +47,7 @@ class LevelController extends Controller
             'replays.files',
         ]);
 
-        if (!$level) abort(400);
+        abort_if(!$level, 400);
 
         // Edit replay download links to use our tracked download route
         if ($level->hasAttribute('replays')) $level->replays->transform(function (LevelReplay $replay) {
@@ -237,7 +237,7 @@ class LevelController extends Controller
             if ($record['record_type'] === 'download') $records[] = $record;
         }
 
-        if (count($records) === 0) abort(404);
+        abort_if(count($records) === 0, 404);
 
         $res = Http::get('https://history.geometrydash.eu/level/' . $level->id . '/' . $records[0]['id'] . '/download')->body();
 
@@ -267,7 +267,7 @@ class LevelController extends Controller
         switch ($request->input('action')) {
             case 'update banner':
                 $request->validate([
-                    'content' => 'mimes:jpeg,jpg,png,webp,gif|required|max:5000',
+                    'content' => ['mimes:jpeg,jpg,png,webp,gif', 'required', 'max:5000'],
                 ]);
 
                 $old = $level->banner_url;
@@ -290,7 +290,7 @@ class LevelController extends Controller
                 break;
             case 'update preview':
                 $request->validate([
-                    'content' => 'mimes:webm|required|max:10000',
+                    'content' => ['mimes:webm', 'required', 'max:10000'],
                 ]);
 
                 $old = $level->preview_url;
@@ -306,11 +306,11 @@ class LevelController extends Controller
                 break;
         }
 
-        return redirect()->back();
+        return back();
     }
 
     public function random(): RedirectResponse
     {
-        return redirect()->route('levels.show', Level::query()->inRandomOrder()->first()->id);
+        return to_route('levels.show', Level::query()->inRandomOrder()->first()->id);
     }
 }

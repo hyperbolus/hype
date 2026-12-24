@@ -52,7 +52,7 @@ class ProfileController extends Controller
         }
 
         $user_id = $res[3];
-        if ($profile = Profile::where('owner_id', '=', $user_id)->first()) {
+        if ($profile = Profile::query()->where('owner_id', '=', $user_id)->first()) {
             if ($profile->owner_id) {
                 return response()->json(['status' => 'failed', 'reason' => 'Account already linked!']);
             }
@@ -139,6 +139,6 @@ class ProfileController extends Controller
     {
         $profile->delete();
 
-        return redirect()->route('proxy::profile.index');
+        return to_route('proxy::profile.index');
     }
 }

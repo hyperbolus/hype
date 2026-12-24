@@ -47,7 +47,7 @@ class ProfileInformationController extends Controller
             'followers_visibility' => ['integer', Rule::enum(VisibilityType::class)],
         ]));
 
-        return redirect()->route('settings.profile');
+        return to_route('settings.profile');
     }
 
     public function cosmetics(Request $request): RedirectResponse
@@ -92,6 +92,6 @@ class ProfileInformationController extends Controller
 
         $user->setAttribute('cosmetics', $cosmetics);
 
-        return redirect()->route('settings.profile');
+        return to_route('settings.profile');
     }
 }
