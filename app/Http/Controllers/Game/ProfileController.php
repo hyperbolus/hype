@@ -126,9 +126,7 @@ class ProfileController extends Controller
         $profile->update($request->except(['plus_avatar', 'plus_background', 'profile_name']));
         //$profile->fill($request->all());
 
-        return $request->wantsJson()
-            ? new JsonResponse('', 200)
-            : back()->with('status', 'gd_profile-updated');
+        return back()->with('status', 'gd_profile-updated');
     }
 
     /**

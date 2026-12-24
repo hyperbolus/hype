@@ -110,8 +110,6 @@ class RegisteredUserController extends Controller
 
         $this->guard->login($user);
 
-        return $request->wantsJson()
-            ? new JsonResponse('', 201)
-            : redirect()->intended(RouteServiceProvider::HOME);
+        return redirect()->intended(RouteServiceProvider::HOME);
     }
 }

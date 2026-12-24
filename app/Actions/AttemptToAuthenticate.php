@@ -55,7 +55,6 @@ class AttemptToAuthenticate
             return $next($request);
         }
 
-        $this->fireFailedEvent($request);
         $this->throwFailedAuthenticationException($request);
     }
 
@@ -67,26 +66,12 @@ class AttemptToAuthenticate
      *
      * @throws ValidationException
      */
-    protected function throwFailedAuthenticationException(Request $request)
+    protected function throwFailedAuthenticationException(Request $request): void
     {
         $this->limiter->increment($request);
 
         throw ValidationException::withMessages([
             'email' => [trans('auth.failed')],
         ]);
-    }
-
-    /**
-     * Fire the failed authentication attempt event with the given arguments.
-     *
-     * @param  Request  $request
-     * @return void
-     */
-    protected function fireFailedEvent(Request $request)
-    {
-        event(new Failed('web', null, [
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-        ]));
     }
 }

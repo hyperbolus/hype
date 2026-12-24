@@ -23,7 +23,7 @@ class PasswordController extends Controller
      *
      * @throws ValidationException
      */
-    public function update(Request $request): JsonResponse|RedirectResponse
+    public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
         $input = $request->all();
@@ -41,6 +41,6 @@ class PasswordController extends Controller
             'password' => Hash::make($input['password']),
         ])->save();
 
-        return $request->wantsJson() ? new JsonResponse('', 200) : back()->with('status', 'password-updated');
+        return back()->with('status', 'password-updated');
     }
 }

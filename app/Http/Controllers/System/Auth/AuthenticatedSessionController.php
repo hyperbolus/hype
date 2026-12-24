@@ -73,20 +73,20 @@ class AuthenticatedSessionController extends Controller
      */
     protected function loginPipeline(LoginRequest $request): \Illuminate\Pipeline\Pipeline
     {
-        return (new Pipeline(app()))->send($request)->through(array_filter([
+        return (new Pipeline(app()))->send($request)->through([
             EnsureLoginIsNotThrottled::class,
             AttemptToAuthenticate::class,
             PrepareAuthenticatedSession::class,
-        ]));
+        ]);
     }
 
     /**
      * Destroy an authenticated session.
      *
      * @param  Request  $request
-     * @return JsonResponse|RedirectResponse
+     * @return RedirectResponse
      */
-    public function destroy(Request $request): JsonResponse|RedirectResponse
+    public function destroy(Request $request): RedirectResponse
     {
         $this->guard->logout();
 
@@ -94,8 +94,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return $request->wantsJson()
-            ? new JsonResponse('', 204)
-            : redirect(RouteServiceProvider::HOME);
+        return redirect(RouteServiceProvider::HOME);
     }
 }

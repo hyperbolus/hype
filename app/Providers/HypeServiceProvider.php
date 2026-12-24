@@ -32,24 +32,6 @@ class HypeServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('login', function (Request $request) {
-            $email = (string) $request->email;
-
-            return Limit::perMinute(5)->by($email.$request->ip());
-        });
-
-        RedirectResponse::macro('banner', function ($message) {
-            return $this->with('flash', [
-                'bannerStyle' => 'success',
-                'banner' => $message,
-            ]);
-        });
-
-        RedirectResponse::macro('dangerBanner', function ($message) {
-            return $this->with('flash', [
-                'bannerStyle' => 'danger',
-                'banner' => $message,
-            ]);
-        });
+        //
     }
 }

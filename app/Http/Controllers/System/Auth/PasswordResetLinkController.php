@@ -50,16 +50,8 @@ class PasswordResetLinkController extends Controller
         );
 
         if ($status == Password::RESET_LINK_SENT) {
-            return $request->wantsJson()
-                ? new JsonResponse(['message' => trans($status)], 200)
-                : back()->with('status', trans($status));
+            return back()->with('status', trans($status));
         } else {
-            if ($request->wantsJson()) {
-                throw ValidationException::withMessages([
-                    'email' => [trans($status)],
-                ]);
-            }
-
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => trans($status)]);

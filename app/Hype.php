@@ -98,7 +98,7 @@ class Hype
 
         srand(crc32($name));
 
-        // brat: #8ACE00 two_factor
+        // brat: #8ACE00
         $bg = new HexRgb('ff', 'de', 'ad');
 
         // convert to oklab rotate hue than convert back to closest css color then hex string

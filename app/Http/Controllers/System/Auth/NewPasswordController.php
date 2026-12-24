@@ -99,16 +99,8 @@ class NewPasswordController extends Controller
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
         if ($status == Password::PASSWORD_RESET) {
-            return $request->wantsJson()
-                ? new JsonResponse(['message' => trans($status)], 200)
-                : redirect(route('auth::login'))->with('status', trans($status));
+            return redirect(route('auth::login'))->with('status', trans($status));
         } else {
-            if ($request->wantsJson()) {
-                throw ValidationException::withMessages([
-                    'email' => [trans($status)],
-                ]);
-            }
-
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => trans($status)]);

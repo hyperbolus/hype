@@ -71,15 +71,7 @@ class ConfirmablePasswordController extends Controller
                 ? new JsonResponse('', 201)
                 : redirect()->intended(RouteServiceProvider::HOME);
         } else {
-            $message = __('The provided password was incorrect.');
-
-            if ($request->wantsJson()) {
-                throw ValidationException::withMessages([
-                    'password' => [$message],
-                ]);
-            }
-
-            return back()->withErrors(['password' => $message]);
+            return back()->withErrors(['password' => __('The provided password was incorrect.')]);
         }
     }
 }

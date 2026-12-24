@@ -20,9 +20,7 @@ class Unbanned
     public function handle(Request $request, Closure $next)
     {
         if ($request->user() && !$request->routeIs(['auth::banned', 'auth::logout']) && $request->user()->banned_at !== null) {
-            return $request->expectsJson()
-                ? abort(403, 'Your account has been banned')
-                : Redirect::guest(URL::route('auth::banned'));
+            return Redirect::guest(URL::route('auth::banned'));
         }
 
         return $next($request);

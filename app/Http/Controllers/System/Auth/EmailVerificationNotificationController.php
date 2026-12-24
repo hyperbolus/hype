@@ -20,11 +20,11 @@ class EmailVerificationNotificationController extends Controller
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return $request->wantsJson() ? new JsonResponse('', 204) : redirect()->intended();
+            return redirect()->intended();
         }
 
         $request->user()->sendEmailVerificationNotification();
 
-        return $request->wantsJson() ? new JsonResponse('', 202) : back()->with('status', 'verification-link-sent');
+        return back()->with('status', 'verification-link-sent');
     }
 }

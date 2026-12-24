@@ -4,7 +4,6 @@ namespace App;
 
 use App\Dashboards\Dashboard;
 use Illuminate\Contracts\Support\Responsable;
-use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -58,7 +57,7 @@ class PageBuilder implements Responsable
         return $this;
     }
 
-    public function toResponse($request): JsonResponse|Response
+    public function toResponse($request): Response
     {
         $this->breadcrumbs = array_filter($this->breadcrumbs, fn ($crumb) => $crumb['show']);
 
