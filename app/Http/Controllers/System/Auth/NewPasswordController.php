@@ -8,7 +8,6 @@ use function event;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Contracts\Auth\StatefulGuard;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -16,7 +15,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use function redirect;
@@ -60,11 +58,11 @@ class NewPasswordController extends Controller
     /**
      * Reset the user's password.
      *
-     * @param  Request  $request
+     * @param Request $request
      *
-     * @throws ValidationException
+     * @return RedirectResponse
      */
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'token' => ['required'],

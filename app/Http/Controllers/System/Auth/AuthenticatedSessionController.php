@@ -8,7 +8,6 @@ use App\Actions\PrepareAuthenticatedSession;
 use App\Http\Requests\LoginRequest;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Contracts\Auth\StatefulGuard;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -55,10 +54,10 @@ class AuthenticatedSessionController extends Controller
     /**
      * Attempt to authenticate a new session.
      *
-     * @param  LoginRequest  $request
-     * @return JsonResponse|RedirectResponse
+     * @param LoginRequest $request
+     * @return RedirectResponse
      */
-    public function store(LoginRequest $request): JsonResponse|RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse
     {
         return $this->loginPipeline($request)->then(function ($request) {
             return redirect()->intended(RouteServiceProvider::HOME);

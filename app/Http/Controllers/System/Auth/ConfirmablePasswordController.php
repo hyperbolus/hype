@@ -6,11 +6,9 @@ use function __;
 use App\Providers\RouteServiceProvider;
 use function back;
 use Illuminate\Contracts\Auth\StatefulGuard;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use function redirect;
@@ -49,12 +47,11 @@ class ConfirmablePasswordController extends Controller
     /**
      * Confirm the user's password.
      *
-     * @param  Request  $request
-     * @return JsonResponse|RedirectResponse
+     * @param Request $request
+     * @return RedirectResponse
      *
-     * @throws ValidationException
      */
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         // Duplicated procedure, ConfirmPassword.php action. Also in CurrentUserController.php
         $confirmed = $this->guard->validate([
@@ -67,9 +64,7 @@ class ConfirmablePasswordController extends Controller
         }
 
         if ($confirmed) {
-            return $request->wantsJson()
-                ? new JsonResponse('', 201)
-                : redirect()->intended(RouteServiceProvider::HOME);
+            return redirect()->intended(RouteServiceProvider::HOME);
         } else {
             return back()->withErrors(['password' => __('The provided password was incorrect.')]);
         }

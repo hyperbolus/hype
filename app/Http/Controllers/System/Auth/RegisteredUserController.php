@@ -11,7 +11,6 @@ use App\Security;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Support\Responsable;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -68,12 +67,11 @@ class RegisteredUserController extends Controller
     /**
      * Create a new registered user.
      *
-     * @param  Request  $request
-     * @return JsonResponse|RedirectResponse
+     * @param Request $request
+     * @return RedirectResponse
      *
-     * @throws ValidationException
      */
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         if (IP::query()->where('last_seen_at', '>', now()->subMonth())->where('address', $request->ip())->count() > 0) throw ValidationException::withMessages(['name' => 'Account registration is temporarily disabled']);
         if (Security::isProxy($request->ip())) throw ValidationException::withMessages(['name' => 'Account registration is temporarily disabled']);

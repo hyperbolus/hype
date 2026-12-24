@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game\Level;
 use App\Models\Game\Profile;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,8 +36,9 @@ class ProfileController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
+     * @param Request $request
      * @return JsonResponse
+     * @throws ConnectionException
      */
     public function store(Request $request): JsonResponse
     {

@@ -5,23 +5,20 @@ namespace App\Http\Controllers\System\Auth;
 use function __;
 use App\Hype;
 use function back;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class PasswordController extends Controller
 {
     /**
      * Update the user's password.
      *
-     * @param  Request  $request
-     * @return RedirectResponse|JsonResponse
+     * @param Request $request
+     * @return RedirectResponse
      *
-     * @throws ValidationException
      */
     public function update(Request $request): RedirectResponse
     {

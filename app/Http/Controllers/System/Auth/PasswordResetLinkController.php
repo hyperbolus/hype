@@ -4,7 +4,6 @@ namespace App\Http\Controllers\System\Auth;
 
 use function back;
 use Illuminate\Contracts\Auth\PasswordBroker;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -33,11 +32,11 @@ class PasswordResetLinkController extends Controller
      * Send a reset link to the given user.
      *
      * @param  Request  $request
-     * @return JsonResponse|RedirectResponse
+     * @return RedirectResponse
      *
      * @throws ValidationException
      */
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $request->validate(['email' => ['required', 'email']]);
 
