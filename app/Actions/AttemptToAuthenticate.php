@@ -84,7 +84,7 @@ class AttemptToAuthenticate
      */
     protected function fireFailedEvent(Request $request)
     {
-        event(new Failed(config('fortify.guard'), null, [
+        event(new Failed('web', null, [
             'email' => $request->input('email'),
             'password' => $request->input('password'),
         ]));

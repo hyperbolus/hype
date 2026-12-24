@@ -61,9 +61,7 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): JsonResponse|RedirectResponse
     {
         return $this->loginPipeline($request)->then(function ($request) {
-            return $request->wantsJson()
-                ? response()->json(['two_factor' => false])
-                : redirect()->intended(RouteServiceProvider::HOME);
+            return redirect()->intended(RouteServiceProvider::HOME);
         });
     }
 
@@ -75,12 +73,6 @@ class AuthenticatedSessionController extends Controller
      */
     protected function loginPipeline(LoginRequest $request): \Illuminate\Pipeline\Pipeline
     {
-        if (is_array(config('fortify.pipelines.login'))) {
-            return (new Pipeline(app()))->send($request)->through(array_filter(
-                config('fortify.pipelines.login')
-            ));
-        }
-
         return (new Pipeline(app()))->send($request)->through(array_filter([
             EnsureLoginIsNotThrottled::class,
             AttemptToAuthenticate::class,

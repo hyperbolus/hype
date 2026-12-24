@@ -102,7 +102,6 @@ class HandleInertiaRequests extends Middleware
 
                 return array_merge($user->itsMe()->toArray(), [
                     'impersonating' => app('impersonate')->isImpersonating(),
-                    'two_factor_enabled' => !is_null($user->two_factor_secret),
                     'roles' => $user->roles->pluck('name')->toArray(),
                     'relationships' => $user->relationships->groupBy(function ($relationship) {
                         return $relationship->pivot->type;

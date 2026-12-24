@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\System\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\System\Auth\ConfirmablePasswordController;
-use App\Http\Controllers\System\Auth\ConfirmedPasswordStatusController;
 use App\Http\Controllers\System\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\System\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\System\Auth\NewPasswordController;
@@ -171,11 +170,6 @@ Route::name('auth::')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::put('/user/password', [PasswordController::class, 'update'])
             ->name('user-password.update');
-
-        //Route::get('/confirm', [ConfirmablePasswordController::class, 'show'])->name('password.confirm');
-
-        Route::get('/confirmed-password-status', [ConfirmedPasswordStatusController::class, 'show'])
-            ->name('password.confirmation');
     });
     //</editor-fold>
 

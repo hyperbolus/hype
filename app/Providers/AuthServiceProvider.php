@@ -2,12 +2,7 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Route;
-use Laravel\Passport\Passport;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
-use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -31,8 +26,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        Passport::ignoreRoutes();
-        Passport::enablePasswordGrant();
+        //
     }
 
     /**
@@ -43,24 +37,5 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerPolicies();
-
-        Route::group([
-            'as' => 'oauth2::',
-            'middleware' => [
-                InitializeTenancyByDomain::class,
-                PreventAccessFromCentralDomains::class,
-            ],
-            'prefix' => 'api/oauth2',
-            'namespace' => 'Laravel\Passport\Http\Controllers',
-        ], function () {
-            $this->loadRoutesFrom(base_path('routes/passport.php'));
-        });
-
-        Passport::tokensCan([
-            'create' => 'creates',
-            'read' => 'reads',
-            'update' => 'updates',
-            'delete' => 'deletes',
-        ]);
     }
 }

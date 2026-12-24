@@ -32,16 +32,10 @@ class HypeServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->configurePermissions();
-
         RateLimiter::for('login', function (Request $request) {
             $email = (string) $request->email;
 
             return Limit::perMinute(5)->by($email.$request->ip());
-        });
-
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
         RedirectResponse::macro('banner', function ($message) {
@@ -57,22 +51,5 @@ class HypeServiceProvider extends ServiceProvider
                 'banner' => $message,
             ]);
         });
-    }
-
-    /**
-     * Configure the permissions that are available within the application.
-     *
-     * @return void
-     */
-    protected function configurePermissions(): void
-    {
-        Hype::defaultApiTokenPermissions(['read']);
-
-        Hype::permissions([
-            'create',
-            'read',
-            'update',
-            'delete',
-        ]);
     }
 }
