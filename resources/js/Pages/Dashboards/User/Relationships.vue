@@ -94,17 +94,21 @@ const pages = computed(() => [
                 title: 'Friend Requests',
                 heading: 'Friend Requests',
                 empty: 'You have not received any friend requests',
-                verb: 'Accept',
+                verb: 'Ignore',
                 type: '1',
-                action: createRelationship,
+                actions: {
+                    'Accept': createRelationship,
+                },
             },
             {
                 title: 'Enemy Requests',
                 heading: 'Enemy Requests',
                 empty: 'You have not received any enemy requests',
-                verb: 'Accept',
+                verb: 'Ignore',
                 type: '2',
-                action: createRelationship,
+                actions: {
+                    'Accept': createRelationship,
+                },
             },
         ]
     },
@@ -145,7 +149,10 @@ const sumRelationships = (page) => {
                         <Avatar :user="user"/>
                         <Username :card="false" :user="user"/>
                     </div>
-                    <div @click="(relationship.action ?? deleteRelationship)(relationship.type, user)" class="px-2 py-1 bg-ui-900 rounded cursor-pointer">{{ relationship.verb }}</div>
+                    <div class="flex gap-2">
+                        <div @click="deleteRelationship(relationship.type, user)" class="px-2 py-1 bg-ui-900 rounded cursor-pointer">{{ relationship.verb }}</div>
+                        <div v-for="(action, key) in relationship.actions ?? []" @click="action(relationship.type, user)" class="px-2 py-1 bg-ui-900 rounded cursor-pointer">{{ key }}</div>
+                    </div>
                 </div>
             </div>
         </div>
