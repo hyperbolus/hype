@@ -7,7 +7,7 @@ use App\Models\System\User;
 
 class PlaylistPolicy
 {
-    public function view(User $user, Playlist $playlist): bool
+    public function view(?User $user, Playlist $playlist): bool
     {
         return $playlist->visibility === 'private' ? $user->id === $playlist->owner_id : true;
     }
